@@ -117,13 +117,13 @@ export function pattern(kind: Pattern, s = 8, bg = '#fff', fg = INK, sw = 0.6) {
 export interface Choice { id: string; label: string; choices: [string, string][] }
 export interface TextOption { id: string; label: string; text: true; max: number; def: string }
 export type Option = Choice | TextOption;
-export interface Sheet { title: string; note: string; body: string }
+export interface Sheet { title: string; note: string; body: string; /** 유아용: 학년·반 칸 없이 이름만 */ nameOnly?: boolean }
 export interface Step { text: string; art: (o: Opts) => string }
 export type Kind = 'color' | 'cut' | 'make' | 'draw';
 export interface Activity {
   id: string; name: string; kind: Kind;
-  /** 추천 학년: 1은 1~2학년, 3은 3~4학년, 5는 5~6학년 */
-  grades: (1 | 3 | 5)[];
+  /** 추천 학년: 0은 유아, 1은 1~2학년, 3은 3~4학년, 5는 5~6학년 */
+  grades: (0 | 1 | 3 | 5)[];
   minutes: number; intro: string; materials: string[]; standards: string[];
   options: Option[]; seeded?: boolean;
   /** 다 만든 모습. 보기 상자는 0 0 100 100이에요 */

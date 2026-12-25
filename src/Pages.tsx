@@ -37,7 +37,7 @@ export function GuidePage({a, o}: {a: Activity; o: Opts}) {
 export function SheetPage({s, code}: {s: Sheet; code?: string}) {
   return (
     <Paper label={s.title}>
-      <header className="s-head"><h2>{s.title}</h2><p className="s-name"><i />학년<i />반<span>이름</span><i className="long" /></p></header>
+      <header className="s-head"><h2>{s.title}</h2><p className="s-name">{!s.nameOnly && <><i />학년<i />반</>}<span>이름</span><i className="long" /></p></header>
       <p className="s-note">{s.note}</p>
       <Art className="s-body" w={190} h={250} html={s.body} name={s.title} />
       <Foot code={code} />
@@ -65,7 +65,7 @@ export function TeacherPage({a}: {a: Activity}) {
         {a.safety && <><h3>안전</h3><p>{a.safety}</p></>}
         <h3>관련 성취기준 <small>2022 개정 미술과 교육과정</small></h3>
         <ul className="t-std">{a.standards.map(s => <li key={s}><b>[{s}]</b> {STANDARDS[s]}</li>)}</ul>
-        {a.grades.includes(1) && <p className="t-small">미술과 성취기준은 3학년부터 있어요. 1~2학년은 활동 내용만 참고해 주세요.</p>}
+        {a.grades[0] < 3 && <p className="t-small">미술과 성취기준은 3학년부터 있어요. {a.grades[0] ? '1~2학년은' : '유아와 1~2학년은'} 활동 내용만 참고해 주세요.</p>}
       </div>
       <Foot />
     </Paper>

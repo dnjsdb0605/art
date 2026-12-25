@@ -20,7 +20,7 @@ function link(a: Activity, o: Opts) {
   if (a.seeded && o.seed !== '1') p.set('seed', o.seed);
   return `#/${a.id}${p.size ? `?${p}` : ''}`;
 }
-const gradeText = (a: Activity) => { const g = a.grades; return `${g[0]}~${g[g.length - 1] + 1}학년`; };
+const gradeText = (a: Activity) => { const g = a.grades, end = g[g.length - 1]; return g[0] ? `${g[0]}~${end + 1}학년` : end ? `유아~${end + 1}학년` : '유아'; };
 
 const Logo = () => (
   <a className="logo" href="#/">
@@ -41,8 +41,8 @@ export default function App() {
 }
 
 function Home() {
-  const [kind, setKind] = useState<Kind | ''>(''), [grade, setGrade] = useState(0);
-  const list = ACTIVITIES.filter(a => (!kind || a.kind === kind) && (!grade || a.grades.includes(grade as 1)));
+  const [kind, setKind] = useState<Kind | ''>(''), [grade, setGrade] = useState(-1);
+  const list = ACTIVITIES.filter(a => (!kind || a.kind === kind) && (grade < 0 || a.grades.includes(grade as 1)));
   const [m, s, c] = ['mandala', 'finger', 'cube'].map(id => ACTIVITIES.find(a => a.id === id)!);
   return (
     <div className="mat home">
@@ -64,7 +64,7 @@ function Home() {
             {([['', {name: '전체', color: '#1B2433'}], ...Object.entries(KINDS)] as [Kind | '', {name: string; color: string}][]).map(([k, v]) => <button key={k} aria-pressed={kind === k} style={{'--c': v.color} as CSSProperties} onClick={() => setKind(k)}>{v.name}</button>)}
           </div>
           <div role="group" aria-label="학년">
-            {[[0, '모든 학년'], [1, '1~2학년'], [3, '3~4학년'], [5, '5~6학년']].map(([g, t]) => <button key={g} aria-pressed={grade === g} onClick={() => setGrade(g as number)}>{t}</button>)}
+            {[[-1, '모든 학년'], [0, '유아'], [1, '1~2학년'], [3, '3~4학년'], [5, '5~6학년']].map(([g, t]) => <button key={g} aria-pressed={grade === g} onClick={() => setGrade(g as number)}>{t}</button>)}
           </div>
         </div>
         {list.length ? <ul className="cards">
