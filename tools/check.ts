@@ -1,5 +1,6 @@
 // 도안 검사기: 모든 활동 × 모든 선택지를 그려 보고 빠진 값, 종이 밖으로 나간 선, 규칙 어긋남을 찾아요.
-import {CARS, CAR_IDS, angular, points} from '../src/art/cars.ts';
+import {CARS, CAR_IDS, angular, points, profile, size3d} from '../src/art/cars.ts';
+import {BOOKS, PALS, PLACE} from '../src/art/craft.ts';
 import {ANSWERS, PIXELS, problem} from '../src/art/color.ts';
 import {flake} from '../src/art/cut.ts';
 import {ACTIVITIES} from '../src/art/index.ts';
@@ -68,6 +69,27 @@ for (const id of CAR_IDS) {
   });
   ok(a.every(([x]) => x + 95 - w / 2 > -4 && x + 95 - w / 2 < 194), `${id}: 각진 모양이 종이 밖으로 나가요`);
 }
+
+// 입체 자동차: 띠의 칸 길이와 옆면의 변은 같은 꼭짓점에서 나와요. 종이에 들어가는지, 접기 어려운 칸이 없는지 봐요
+for (const id of CAR_IDS) {
+  const p = profile(id), z = size3d(id), l = p.slice(1).map((q, i) => Math.hypot(q[0] - p[i][0], q[1] - p[i][1]) * z.s);
+  ok(Math.abs(l.reduce((a, b) => a + b, 0) - z.up) < 0.01, `${id}: 띠와 옆면의 둘레가 달라요`);
+  ok(Math.min(...l) >= 7, `${id}: ${Math.min(...l).toFixed(1)}mm짜리 칸은 접기 어려워요`);
+  ok(z.up + 14 <= 241 && 2 * (z.W + 14) + 6 <= 190 && z.floor + 14 <= 226, `${id}: 띠가 종이보다 커요`);
+  const H = CARS[id].H * z.s; ok(34 + 2 * H + 24 + 12 <= 250 && CARS[id].L * z.s <= 180, `${id}: 옆면이 종이보다 커요`);
+  ok(p[0][1] === -CARS[id].floor && p.at(-1)![1] === -CARS[id].floor, `${id}: 바닥 높이가 달라요`);
+  ok(p.every(q => q[1] <= -CARS[id].floor + 0.01), `${id}: 꼭짓점이 바닥보다 낮아요`);
+}
+// 손잡은 친구들: 이어진 손이 7mm보다 넓고, 위쪽 선은 접는 선에서 끝나야 해요
+for (const [id, q] of Object.entries(PALS)) {
+  ok(q.y[1] - q.y[0] >= 7, `${id}: 이어진 곳이 너무 좁아요`);
+  ok(/22\.5( [\d.]+)?$/.test(q.up) && q.low.startsWith(`V${q.y[1]}`), `${id}: 손이 접는 선에 닿지 않아요`);
+}
+// 작은 책: 고리처럼 이어진 여덟 칸(아랫줄 왼→오, 윗줄 오→왼)이 6 7 8 1 2 3 4 5 순서여야 해요
+const ring = [[0, 1], [1, 1], [2, 1], [3, 1], [3, 0], [2, 0], [1, 0], [0, 0]].map(([c, r]) => Object.entries(PLACE).find(([, v]) => v[0] === c && v[1] === r)![0]).join('');
+ok(ring === '67812345', `작은 책의 쪽 순서가 ${ring}이에요`);
+for (const [n, v] of Object.entries(PLACE)) ok(v[2] === (v[1] === 0), `작은 책 ${n}쪽의 위아래가 틀렸어요`);
+for (const [id, b] of Object.entries(BOOKS)) ok(b.pages.length === 8, `${id} 책이 ${b.pages.length}쪽이에요`);
 
 console.log(bad.length ? `문제 ${bad.length}개\n` + bad.slice(0, 30).join('\n') : `모두 통과했어요. 활동 ${ACTIVITIES.length}가지, 그림 ${drawn}개`);
 process.exit(bad.length ? 1 : 0);
