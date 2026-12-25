@@ -10,6 +10,9 @@ import {NET} from '../src/art/make.ts';
 import {CROWNS, PIECES, PUPPETS, seams} from '../src/art/play.ts';
 import {BACK, FRONT, TILE_IDS, tile, triangle} from '../src/art/paper.ts';
 import {box3} from '../src/art/studio.ts';
+import {PALETTE, side} from '../src/art/canvas.ts';
+import {MAZE, PLANE, TTAK, TW, YUT, maze} from '../src/art/folk.ts';
+import {decode, encode} from '../src/cart.ts';
 import {PACKS} from '../src/packs.ts';
 import {STANDARDS} from '../src/art/standards.ts';
 
@@ -29,7 +32,7 @@ const look = (svg: string, where: string) => {
 for (const a of ACTIVITIES) {
   let combos: Opts[] = [defaults(a)];
   for (const o of a.options) {
-    const values = 'text' in o ? ['', '봄', '김하늘', '사랑해요', '우리반친구들', '가나다라마바사아자차', '<b>&"'] : o.choices.map(c => c[0]);
+    const values = 'pixels' in o ? ['', o.def, '0'.repeat(144), '123456789'.repeat(64).slice(0, 576), '9'.repeat(256)] : 'text' in o ? ['', '봄', '김하늘', '사랑해요', '우리반친구들', '가나다라마바사아자차', '<b>&"'] : o.choices.map(c => c[0]);
     combos = combos.flatMap(c => values.map(v => ({...c, [o.id]: v})));
   }
   if (a.seeded) combos = combos.flatMap(c => ['1', '2', '7', '58', '999'].map(seed => ({...c, seed})));
@@ -136,6 +139,20 @@ for (const [id, q] of Object.entries(PUPPETS)) for (const [x, y] of [q.sh, q.hip
 for (const id of TILE_IDS) { const p = tile(id), n = p.length, nx = (i: number) => p[(i + 1) % n]; ok(Math.abs(Math.abs(p.reduce((s, a, i) => s + a[0] * nx(i)[1] - nx(i)[0] * a[1], 0)) / 2 - 1) < 1e-9, `무늬 ${id}: 넓이가 달라요`); for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) ok(!crossing(p[i], nx(i), p[j], nx(j)), `무늬 ${id}: 선이 엇갈려요`); }
 // 투시: 상자의 들어가는 선이 모두 소실점을 지나야 해요
 for (const [x, y, w, h] of [[0, 0, 20, 20], [70, 0, 20, 20], [0, 70, 20, 20], [70, 70, 20, 20]]) { const v: Pt = [50, 50], q = points(box3(x, y, w, h, v, 0.5)); for (const [a, b] of q) ok([x, x + w, (x + 50) / 2, (x + w + 50) / 2].some(k => Math.abs(k - a) < 0.02) && [y, y + h, (y + 50) / 2, (y + h + 50) / 2].some(k => Math.abs(k - b) < 0.02), `투시 상자의 꼭짓점이 어긋났어요 (${a}, ${b})`); }
+// 미로: 모든 칸이 이어지고 길이 하나뿐이어야 해요 (칸 수 - 1개의 길), 처음에서 끝까지 이웃한 칸으로만 가야 해요
+for (const lv of Object.keys(MAZE)) for (let s = 1; s <= 300; s++) { const m = maze(lv, s), n = m.W * m.H, seen = new Set([0]), q = [0]; for (const c of q) for (const d of m.open[c]) if (!seen.has(d)) { seen.add(d); q.push(d); }
+  ok(seen.size === n && m.open.reduce((a, b) => a + b.length, 0) === 2 * (n - 1), `미로 ${lv} ${s}번: 막혔거나 길이 둘이에요`); ok(m.path[0] === 0 && m.path.at(-1) === n - 1 && m.path.every((c, i) => !i || m.open[c].includes(m.path[i - 1])), `미로 ${lv} ${s}번: 정답 길이 끊겼어요`); ok(m.path.length >= m.W + m.H - 1, `미로 ${lv} ${s}번: 정답 길이 이상해요`); }
+// 윷판: 점 29개가 모두 다른 자리에 있고, 반 바퀴 돌려도 같은 모양이어야 해요
+ok(YUT.length === 29 && new Set(YUT.map(p => p.map(v => v.toFixed(3)).join())).size === 29, '윷판의 점이 29개가 아니에요'); ok(YUT.every(([x, y]) => YUT.some(([a, b]) => Math.hypot(1 - x - a, 1 - y - b) < 1e-9)), '윷판이 대칭이 아니에요');
+// 딱지: 띠의 두 끝을 접어 가운데로 넘기면 세모의 직각이 마주 보는 모서리에 와야 네 세모가 차례로 끼워져요
+{ const flat = (p: Pt, [a, b]: [Pt, Pt]): Pt => { const d = [b[0] - a[0], b[1] - a[1]], n = d[0] ** 2 + d[1] ** 2, u = ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / n; return [2 * (a[0] + u * d[0]) - p[0], 2 * (a[1] + u * d[1]) - p[1]]; };
+  const [t1, t2, d1, d2] = TTAK, far = (e: Pt, d: [Pt, Pt], h: [Pt, Pt]) => flat(flat(e, d), h), a = far([0, 0], d1, t1), b = far([TW, 3 * TW], d2, t2);
+  ok(Math.hypot(a[0] - TW, a[1] - TW) < 1e-9 && Math.hypot(b[0], b[1] - 2 * TW) < 1e-9, `딱지의 세모가 마주 보지 않아요 (${a} / ${b})`); }
+ok(PLANE.every((d, i) => d === (i ? PLANE[i - 1] : 90) / 2), '비행기의 접는 선이 절반씩이 아니에요');
+// 번호 색칠 처음 그림과 내 꾸러미 주소
+{ const o = defaults(ACTIVITIES.find(a => a.id === 'pixel')!); ok(side(o.pic) === 16, `처음 그림이 ${o.pic.length}칸이에요`); ok(PALETTE.length === 10, '색이 열 가지가 아니에요');
+  for (const a of ACTIVITIES) { const x = {...defaults(a), ...Object.fromEntries(a.options.flatMap(q => ('choices' in q ? [[q.id, q.choices.at(-1)![0]]] : []))), ...(a.seeded ? {seed: '37'} : {})}, y = decode(encode([{a, o: x}, {a, o: defaults(a)}])); ok(y.length === 2 && JSON.stringify(y[0].o) === JSON.stringify(x) && JSON.stringify(y[1].o) === JSON.stringify(defaults(a)), `${a.id}: 꾸러미 주소로 되살아나지 않아요`); }
+  ok(decode('없음*cars~step.99*mandala~seed.0').length === 2, '이상한 꾸러미 주소를 걸러 내지 못해요'); }
 // 주제 꾸러미: 활동과 선택지가 실제로 있어야 해요
 for (const p of PACKS) for (const [id, o] of p.items) { const a = ACTIVITIES.find(q => q.id === id); ok(!!a, `꾸러미 ${p.id}: ${id} 활동이 없어요`); for (const [k, v] of Object.entries(o ?? {})) ok(!!a?.options.some(q => q.id === k && 'choices' in q && q.choices.some(c => c[0] === v)), `꾸러미 ${p.id}: ${id}에 ${k}=${v}이 없어요`); }
 

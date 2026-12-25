@@ -8,6 +8,10 @@ export const PACKS: Pack[] = [
     ['puzzle', {pic: 'car', n: '4'}, '자른 조각을 다시 맞춰요.'], ['turn', {set: 'mood'}, '차 안에서 돌려 볼 기분 판을 만들어요.'], ['book', {book: 'car'}, '자동차 이야기책으로 마무리해요.']]},
   {id: 'first', name: '처음 만나는 종이 놀이', who: '유아~1학년', intro: '긋고, 자르고, 붙이는 손힘을 차근차근 길러요.', items: [
     ['dots', {pic: 'house'}, '연필을 쥐고 점을 이어요.'], ['cars', {step: '2', car: 'bus'}, '짧은 길을 가위로 따라가요.'], ['puzzle', {pic: 'animal', n: '4'}, '큰 조각으로 나누고 맞춰요.'], ['crown', {shape: 'rabbit'}, '띠를 이어 머리에 써 봐요.'], ['zoo', {set: 'friend'}, '접어 세워 역할놀이를 해요.']]},
+  {id: 'holiday', name: '설날과 명절', who: '1~6학년', intro: '봉투를 접고 연을 꾸미고, 온 가족이 윷을 던져요.', items: [
+    ['pouch', {pic: 'bag', say: 'new'}, '마음을 담을 봉투를 접어요.'], ['kite', {kite: 'top'}, '우리나라 연의 무늬를 꾸며요.'], ['yut', {mal: 'animal'}, '윷판과 윷을 만들어 함께 놀아요.'], ['ttak', {pic: 'animal'}, '띠 두 개를 끼워 딱지를 접어요.'], ['doll', {set: 'hanbok'}, '한복의 색을 골라 입혀 봐요.'], ['popup', {theme: 'newyear'}, '새해 카드를 보내요.']]},
+  {id: 'vacation', name: '방학에 하나씩', who: '유아~4학년', intro: '집에 있는 재료로 하루에 하나씩, 놀이까지 이어져요.', items: [
+    ['calendar', {}, '방학 달력을 꾸며요.'], ['watch', {dial: 'clock'}, '손목시계로 하루 시간을 알아봐요.'], ['maze', {who: 'car', level: 'mid'}, '길을 찾고 마을을 꾸며요.'], ['plane', {deco: 'star'}, '접고 날리고 점수를 적어요.'], ['mobile', {set: 'space'}, '창가에 우주를 걸어요.'], ['pixel', {}, '화면에서 그린 그림을 인쇄해 칠해요.']]},
   {id: 'solid', name: '평면에서 입체로', who: '3~6학년', intro: '종이가 일어서고 움직이는 여섯 가지 방법을 배워요.', items: [
     ['lantern', {lamp: 'two'}, '가위집을 내면 종이가 휘어요.'], ['cube', {face: 'blank'}, '전개도를 접어 상자를 만들어요.'], ['popup', {theme: 'thanks'}, '접힌 곳에서 상자가 튀어나와요.'], ['joint', {who: 'robot'}, '할핀으로 움직이는 관절을 만들어요.'], ['flex', {}, '띠 하나에 세 면을 숨겨요.'], ['car3d', {car: 'casper'}, '배운 방법을 모아 입체 자동차를 만들어요.']]},
   {id: 'korea', name: '우리 전통 만나기', who: '3~6학년', intro: '기와, 문살, 조각보, 한복에서 우리 색과 무늬를 찾아요.', items: [

@@ -116,7 +116,9 @@ export function pattern(kind: Pattern, s = 8, bg = '#fff', fg = INK, sw = 0.6) {
 
 export interface Choice { id: string; label: string; choices: [string, string][] }
 export interface TextOption { id: string; label: string; text: true; max: number; def: string }
-export type Option = Choice | TextOption;
+/** 화면에서 칸을 칠해 만드는 그림. 값은 칸마다 색 번호 한 글자씩 이은 문자열이에요 */
+export interface PixelOption { id: string; label: string; pixels: true; def: string }
+export type Option = Choice | TextOption | PixelOption;
 export interface Sheet { title: string; note: string; body: string; /** 유아용: 학년·반 칸 없이 이름만 */ nameOnly?: boolean }
 export interface Step { text: string; art: (o: Opts) => string }
 export type Kind = 'color' | 'cut' | 'make' | 'draw';
@@ -136,4 +138,4 @@ export interface Activity {
   guide: {goal: string; flow: [string, string][]; ask: string[]; easier: string; harder: string; look: string; home: string};
 }
 export const defaults = (a: Activity): Opts =>
-  Object.fromEntries([...a.options.map(o => [o.id, 'text' in o ? o.def : o.choices[0][0]]), ['seed', '1']]);
+  Object.fromEntries([...a.options.map(o => [o.id, 'choices' in o ? o.choices[0][0] : o.def]), ['seed', '1']]);
