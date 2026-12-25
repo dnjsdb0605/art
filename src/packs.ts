@@ -1,0 +1,23 @@
+import type {Opts} from './art/lib.ts';
+
+/** 주제 꾸러미: 여러 활동을 하는 차례대로 묶었어요. items는 [활동, 고를 도안(적지 않은 것은 기본값), 이 차례에 하는 까닭] */
+export interface Pack { id: string; name: string; who: string; intro: string; items: [string, Partial<Opts>, string][] }
+export const PACKS: Pack[] = [
+  {id: 'car', name: '자동차가 좋아요', who: '유아~2학년', intro: '좋아하는 자동차로 가위질과 이야기까지 이어 가요.', items: [
+    ['cars', {step: '1', car: 'modely'}, '곧은 선부터 잘라 손을 풀어요.'], ['cars', {step: '4', car: 'casper'}, '조금 더 어려운 길을 잘라요.'], ['dots', {pic: 'car'}, '번호를 따라 선을 그어요.'],
+    ['puzzle', {pic: 'car', n: '4'}, '자른 조각을 다시 맞춰요.'], ['turn', {set: 'mood'}, '차 안에서 돌려 볼 기분 판을 만들어요.'], ['book', {book: 'car'}, '자동차 이야기책으로 마무리해요.']]},
+  {id: 'first', name: '처음 만나는 종이 놀이', who: '유아~1학년', intro: '긋고, 자르고, 붙이는 손힘을 차근차근 길러요.', items: [
+    ['dots', {pic: 'house'}, '연필을 쥐고 점을 이어요.'], ['cars', {step: '2', car: 'bus'}, '짧은 길을 가위로 따라가요.'], ['puzzle', {pic: 'animal', n: '4'}, '큰 조각으로 나누고 맞춰요.'], ['crown', {shape: 'rabbit'}, '띠를 이어 머리에 써 봐요.'], ['zoo', {set: 'friend'}, '접어 세워 역할놀이를 해요.']]},
+  {id: 'solid', name: '평면에서 입체로', who: '3~6학년', intro: '종이가 일어서고 움직이는 여섯 가지 방법을 배워요.', items: [
+    ['lantern', {lamp: 'two'}, '가위집을 내면 종이가 휘어요.'], ['cube', {face: 'blank'}, '전개도를 접어 상자를 만들어요.'], ['popup', {theme: 'thanks'}, '접힌 곳에서 상자가 튀어나와요.'], ['joint', {who: 'robot'}, '할핀으로 움직이는 관절을 만들어요.'], ['flex', {}, '띠 하나에 세 면을 숨겨요.'], ['car3d', {car: 'casper'}, '배운 방법을 모아 입체 자동차를 만들어요.']]},
+  {id: 'korea', name: '우리 전통 만나기', who: '3~6학년', intro: '기와, 문살, 조각보, 한복에서 우리 색과 무늬를 찾아요.', items: [
+    ['korea', {what: 'tile'}, '기와에 새긴 연꽃을 만나요.'], ['korea', {what: 'bloom'}, '문살에서 되풀이를 찾아요.'], ['jogakbo', {style: 'patch'}, '남은 천을 이어 쓴 지혜를 배워요.'], ['lantern', {lamp: 'two'}, '빨강과 파랑이 어울린 등을 만들어요.'], ['doll', {set: 'hanbok'}, '한복의 색을 골라 입혀 봐요.']]},
+  {id: 'color', name: '색과 무늬 탐구', who: '3~6학년', intro: '색을 섞는 일에서 끝없는 무늬까지 규칙을 찾아가요.', items: [
+    ['wheel', {}, '색이 섞이는 차례를 알아봐요.'], ['mandala', {}, '둥글게 되풀이되는 색을 정해요.'], ['glass', {shape: 'tree'}, '이웃한 색의 어울림을 살펴요.'], ['korea', {what: 'dan'}, '단청에서 대비되는 색을 찾아요.'], ['tess', {tile: 'cat'}, '한 조각을 밀어 무늬를 만들어요.']]},
+  {id: 'skill', name: '그림의 기초 다지기', who: '5~6학년', intro: '보고, 재고, 빛과 깊이를 나타내는 힘을 길러요.', items: [
+    ['half', {shape: 'jar', grid: '10'}, '양쪽을 견주며 자리를 재요.'], ['grid', {pic: 'fox'}, '칸을 나누어 비율을 지켜요.'], ['light', {}, '밝기 다섯 단계로 입체감을 내요.'], ['depth', {view: 'gift'}, '소실점으로 깊이를 나타내요.'], ['self', {}, '배운 것을 모아 나를 그려요.']]},
+  {id: 'story', name: '이야기를 만들어요', who: '1~4학년', intro: '떠올린 이야기를 그림, 책, 인형극으로 바꿔 봐요.', items: [
+    ['find', {what: 'face'}, '물건에서 주인공을 찾아요.'], ['comic', {}, '네 칸으로 줄거리를 세워요.'], ['turn', {set: 'blank'}, '중요한 장면 넷을 골라요.'], ['book', {book: 'story'}, '한 장짜리 책으로 묶어요.'], ['finger', {}, '친구들과 인형극으로 보여 줘요.']]},
+  {id: 'show', name: '작은 전시회 열기', who: '3~6학년', intro: '작품을 만들고, 걸고, 함께 이야기하는 전체 과정을 해 봐요.', items: [
+    ['sense', {}, '마음을 선으로 나타내요.'], ['self', {}, '전시할 자화상을 그려요.'], ['sign', {kind: 'info'}, '전시장 안내 표시를 디자인해요.'], ['show', {set: 'all'}, '이름표와 초대장을 쓰고 전시해요.'], ['view', {}, '한 작품을 깊이 들여다봐요.']]},
+];

@@ -8,6 +8,9 @@ import {DOTS, YEARS, dotLabels, monthInfo} from '../src/art/idea.ts';
 import {defaults, rng, type Opts, type Pt} from '../src/art/lib.ts';
 import {NET} from '../src/art/make.ts';
 import {CROWNS, PIECES, PUPPETS, seams} from '../src/art/play.ts';
+import {BACK, FRONT, TILE_IDS, tile, triangle} from '../src/art/paper.ts';
+import {box3} from '../src/art/studio.ts';
+import {PACKS} from '../src/packs.ts';
 import {STANDARDS} from '../src/art/standards.ts';
 
 const bad: string[] = [];
@@ -114,6 +117,27 @@ for (const y of YEARS.map(Number)) for (let m = 1; m <= 12; m++) {
 // 왕관: 띠에 이어진 자리가 띠 안에 있어야 해요. 움직이는 인형: 팔다리 구멍이 몸 안에 있어야 해요
 for (const [id, c] of Object.entries(CROWNS)) ok(c.open.every(([a, b]) => a >= -90 && b <= 90 && a < b), `왕관 ${id}: 이어진 자리가 띠를 벗어났어요`);
 for (const [id, q] of Object.entries(PUPPETS)) for (const [x, y] of [q.sh, q.hip]) ok(id === 'robot' ? x < 21 && y > 27 && y < 77 : ((x + 2) / 23) ** 2 + ((Math.abs(y - 47) + 2) / 33) ** 2 < 1, `인형 ${id}: 구멍이 몸 가장자리에 너무 가까워요`);
+
+// 요술 육각형: 띠를 3|, 6|, 9번째 선에서 접어 보며 자리와 번호를 확인해요. ③은 모두 맞닿아 숨고, 앞은 ①, 뒤는 ②만 보여야 해요
+{
+  const T = FRONT.map((_, i) => triangle(i).map(p => [...p] as Pt)), at: Pt[][] = T.map(t => t.map(p => [...p] as Pt)), same = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.01;
+  for (const k of [2, 5, 8]) { const e = T[k].flatMap((p, i) => (T[k + 1].some(q => same(p, q)) ? [at[k][i]] : [])), [a, b] = e, d = [b[0] - a[0], b[1] - a[1]], n = d[0] ** 2 + d[1] ** 2;
+    ok(e.length === 2, `요술 육각형: ${k + 1}번과 ${k + 2}번 세모가 이어지지 않아요`);
+    for (let j = k + 1; j < 10; j++) at[j] = at[j].map(([x, y]) => { const u = ((x - a[0]) * d[0] + (y - a[1]) * d[1]) / n; return [2 * (a[0] + u * d[0]) - x, 2 * (a[1] + u * d[1]) - y] as Pt; }); }
+  const c = at.map(t => [(t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3] as Pt), spot = c.map(p => c.findIndex(q => same(p, q)));
+  ok(new Set(spot).size === 6 && spot.join() === '0,1,2,2,4,5,5,7,0,0', `요술 육각형이 되지 않아요: ${spot.join()}`);
+  ok(at[1].some(p => at.every(t => t.some(q => same(p, q)))), '요술 육각형: 세모들이 가운데에서 만나지 않아요');
+  const flipped = (i: number) => (i > 2 && i < 6) || i > 8, up = (i: number) => (flipped(i) ? BACK : FRONT)[i], down = (i: number) => (flipped(i) ? FRONT : BACK)[i];
+  for (const k of [2, 5, 8]) ok(down(k) === 3 && up(k + 1) === 3, `요술 육각형: ${k + 1}번째에서 ③끼리 맞닿지 않아요`);
+  ok(down(9) === 0 && up(0) === 0, '요술 육각형: 풀칠하는 곳이 맞닿지 않아요');
+  ok([1, 2, 4, 5, 7, 8].every(i => up(i) === 1), '요술 육각형: 앞에 ①만 보이지 않아요'); ok([0, 1, 3, 4, 6, 7].every(i => down(i) === 2), '요술 육각형: 뒤에 ②만 보이지 않아요');
+}
+// 끝없는 무늬: 조각의 넓이가 네모와 같고 선이 엇갈리지 않아야 빈틈없이 이어져요
+for (const id of TILE_IDS) { const p = tile(id), n = p.length, nx = (i: number) => p[(i + 1) % n]; ok(Math.abs(Math.abs(p.reduce((s, a, i) => s + a[0] * nx(i)[1] - nx(i)[0] * a[1], 0)) / 2 - 1) < 1e-9, `무늬 ${id}: 넓이가 달라요`); for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) ok(!crossing(p[i], nx(i), p[j], nx(j)), `무늬 ${id}: 선이 엇갈려요`); }
+// 투시: 상자의 들어가는 선이 모두 소실점을 지나야 해요
+for (const [x, y, w, h] of [[0, 0, 20, 20], [70, 0, 20, 20], [0, 70, 20, 20], [70, 70, 20, 20]]) { const v: Pt = [50, 50], q = points(box3(x, y, w, h, v, 0.5)); for (const [a, b] of q) ok([x, x + w, (x + 50) / 2, (x + w + 50) / 2].some(k => Math.abs(k - a) < 0.02) && [y, y + h, (y + 50) / 2, (y + h + 50) / 2].some(k => Math.abs(k - b) < 0.02), `투시 상자의 꼭짓점이 어긋났어요 (${a}, ${b})`); }
+// 주제 꾸러미: 활동과 선택지가 실제로 있어야 해요
+for (const p of PACKS) for (const [id, o] of p.items) { const a = ACTIVITIES.find(q => q.id === id); ok(!!a, `꾸러미 ${p.id}: ${id} 활동이 없어요`); for (const [k, v] of Object.entries(o ?? {})) ok(!!a?.options.some(q => q.id === k && 'choices' in q && q.choices.some(c => c[0] === v)), `꾸러미 ${p.id}: ${id}에 ${k}=${v}이 없어요`); }
 
 console.log(bad.length ? `문제 ${bad.length}개\n` + bad.slice(0, 30).join('\n') : `모두 통과했어요. 활동 ${ACTIVITIES.length}가지, 그림 ${drawn}개`);
 process.exit(bad.length ? 1 : 0);

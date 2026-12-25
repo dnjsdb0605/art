@@ -29,7 +29,10 @@ try {
   const jobs = [...list];
   await Promise.all(Array.from({length: 4}, async () => {
     for (let id = jobs.shift(); id; id = jobs.shift()) {
-      const p = await tab(`${site}#/${id}`), pdf = await p.send('Page.printToPDF', {preferCSSPageSize: true, printBackground: false});
+      const p = await tab(`${site}#/${id.replace('!', '')}`);
+      // 주소 끝에 !를 붙이면 관찰 기록표까지 켜요
+      if (id.endsWith('!')) { await p.send('Runtime.evaluate', {expression: `[...document.querySelectorAll('.chip input[type=checkbox]:not(:checked)')].forEach(x => x.click())`}); await wait(200); }
+      const pdf = await p.send('Page.printToPDF', {preferCSSPageSize: true, printBackground: false});
       writeFileSync(join(out, `${id.replace(/[^\w-]+/g, '_')}.pdf`), Buffer.from(pdf.data, 'base64'));
       // 종이에서 글이 넘치거나 겹치는 곳을 찾아요
       const r = await p.send('Runtime.evaluate', {returnByValue: true, expression: `[...document.querySelectorAll('.paper')].flatMap(p => { const f = p.querySelector('.p-foot').getBoundingClientRect(), m = p.querySelector('.g-mine')?.getBoundingClientRect(), s = p.querySelector('.g-steps')?.getBoundingClientRect(), t = p.querySelector('.t-body')?.getBoundingClientRect(), h = p.querySelector('.s-head'); return [m && s && s.bottom > m.top && '순서가 아래 칸과 겹쳐요', t && t.bottom > f.top && '안내가 바닥글과 겹쳐요', h && h.scrollWidth > h.clientWidth + 1 && '제목 줄이 넘쳐요'].filter(Boolean); }).join(', ')`});

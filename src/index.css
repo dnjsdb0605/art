@@ -27,6 +27,19 @@ svg text.big { font-family: 'Jua', 'Gothic A1', 'Malgun Gothic', sans-serif; fon
 .pile svg { width: 100%; height: 100%; display: block; }
 .pile > :nth-child(1) { left: 0; top: 14px; } .pile > :nth-child(2) { right: 0; top: 0; } .pile > :nth-child(3) { left: 50%; margin-left: -115px; top: 44px; }
 
+.packs { margin-bottom: 52px; }
+.packs h2, .all { font-size: 30px; font-weight: 900; letter-spacing: -.03em; line-height: 1.25; }
+.packs > p { font-size: 17px; margin: 4px 0 18px; } .all { margin-bottom: 16px; }
+.packs ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.packs a { display: block; height: 100%; background: var(--mat-2); border: 2px solid #ffffff59; border-radius: 14px; padding: 18px 18px 16px; text-decoration: none; transition: border-color .16s; }
+.packs a:hover { border-color: #fff; }
+.packs strong { display: block; font-size: 19px; font-weight: 900; letter-spacing: -.02em; line-height: 1.3; }
+.packs small { font-size: 15px; font-weight: 500; }
+.fan { display: flex; justify-content: center; padding: 6px 0 16px; }
+.fan span { width: 41%; background: #fff; padding: 7px; box-shadow: 0 1px 2px #0004, 0 5px 12px #0003; transition: transform .16s; } .fan svg { display: block; width: 100%; }
+.fan :nth-child(1) { transform: rotate(-6deg); } .fan :nth-child(2) { margin: -4px -11% 4px; z-index: 1; } .fan :nth-child(3) { transform: rotate(6deg); }
+.packs a:hover .fan :nth-child(1) { transform: translateX(-6px) rotate(-9deg); } .packs a:hover .fan :nth-child(3) { transform: translateX(6px) rotate(9deg); }
+
 .filters { display: flex; flex-wrap: wrap; gap: 14px 32px; justify-content: space-between; margin-bottom: 28px; }
 .filters > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .filters button { min-height: 48px; padding: 0 18px; border-radius: 99px; border: 2px solid #ffffff80; background: var(--mat-2); color: #fff; font-weight: 700; cursor: pointer; }
@@ -70,6 +83,12 @@ svg text.big { font-family: 'Jua', 'Gothic A1', 'Malgun Gothic', sans-serif; fon
 .print:disabled { background: #8b93a0; cursor: default; }
 .hint { font-size: 14.5px; color: var(--muted); margin: 2px 0 12px; }
 .warn { background: #fff3c9; padding: 10px 14px; margin-top: 12px; font-size: 15.5px; }
+
+.plan { list-style: none; padding: 0; margin: 16px 0 0; }
+.plan li { border-top: 1px solid var(--line); padding: 10px 0; } .plan li:last-child { border-bottom: 1px solid var(--line); }
+.plan label { display: flex; gap: 11px; cursor: pointer; font-size: 15.5px; color: var(--muted); } .plan b { display: block; color: var(--ink); font-size: 16.5px; }
+.plan input { flex: none; width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--mat); }
+.plan a { display: inline-block; margin-left: 33px; padding: 6px 0; font-size: 14.5px; font-weight: 700; }
 
 .board { padding: 28px 20px 60px; display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; align-content: flex-start; min-width: 0; }
 .slot { width: calc(210mm * var(--k)); height: calc(297mm * var(--k)); }
@@ -119,9 +138,14 @@ svg text.big { font-family: 'Jua', 'Gothic A1', 'Malgun Gothic', sans-serif; fon
 .t-std, .t-small { font-size: 11pt; }
 .t-small { color: #556072; margin-top: 1mm; }
 
+.r-look { font-size: 11.5pt; } .r-mark { display: flex; justify-content: space-between; font-size: 10.5pt; margin: 2.5mm 0 1.5mm; white-space: pre; } .r-mark i { display: inline-block; width: 30mm; border-bottom: .3mm solid #23262b; }
+.r-body table { table-layout: fixed; } .r-body th, .r-body td { border: .25mm solid #8b93a0; padding: 0 1mm; text-align: center; font-size: 10pt; width: auto; height: 6.35mm; line-height: 1.2; }
+.r-body thead th { height: 12mm; white-space: normal; background: #f4f6f9; } .r-body thead th:first-child { width: 11mm; } .r-body thead .r-name { width: 27mm; } .r-body thead .r-memo { width: 45mm; }
+
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; padding: 36px 0 32px; }
   .pile { height: 300px; width: min(100%, 440px); } .pile > div { width: 170px; padding: 8px; } .pile > :nth-child(3) { margin-left: -85px; }
+  .packs ul { grid-template-columns: 1fr 1fr; gap: 14px; }
   .maker { grid-template-columns: 1fr; }
   .panel { position: static; height: auto; padding: 8px 20px 20px; }
   .go { bottom: 0; }
@@ -129,9 +153,10 @@ svg text.big { font-family: 'Jua', 'Gothic A1', 'Malgun Gothic', sans-serif; fon
 @media (max-width: 560px) {
   .cards { grid-template-columns: 1fr 1fr; gap: 16px 12px; }
   .cards a { padding: 32px 12px 14px; } .cards h2 { font-size: 17.5px; } .cards p { display: none; } .cards small { padding-top: 6px; }
+  .packs a { padding: 12px 12px 14px; } .packs strong { font-size: 17px; } .packs small { font-size: 14px; }
   .filters button { padding: 0 14px; font-size: 15.5px; }
 }
-@media (prefers-reduced-motion: reduce) { .cards a { transition: none; } .cards a:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cards a, .packs a, .fan span { transition: none; } .cards a:hover { transform: none; } }
 
 @page { size: A4 portrait; margin: 0; }
 @media print {

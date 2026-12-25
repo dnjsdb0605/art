@@ -72,4 +72,22 @@ export function TeacherPage({a}: {a: Activity}) {
   );
 }
 
+const MARKS = '◎ 스스로 해요   ○ 도움을 받아 해요   △ 다시 해 봐요';
+/** 선생님이 쓰는 한 반 관찰 기록표. 이름은 손으로 적어요 */
+export function RecordPage({title, look, cols}: {title: string; look: string; cols: string[]}) {
+  return (
+    <Paper label="관찰 기록표">
+      <header className="p-head"><span className="p-tag dark">관찰 기록표</span><h2>{title}</h2></header>
+      <div className="t-body r-body">
+        <p className="r-look">{look}</p>
+        <p className="r-mark"><span>{MARKS}</span><span>날짜 <i /></span></p>
+        <table><thead><tr><th scope="col">번호</th><th scope="col" className="r-name">이름</th>{cols.map((c, i) => <th scope="col" key={i}>{c}</th>)}<th scope="col" className="r-memo">눈에 띈 모습</th></tr></thead>
+          <tbody>{Array.from({length: 30}, (_, i) => <tr key={i}><td>{i + 1}</td><td />{cols.map((_, j) => <td key={j} />)}<td /></tr>)}</tbody></table>
+      </div>
+      <Foot />
+    </Paper>
+  );
+}
+export const LOOKS = ['느끼고 떠올리기', '재료와 방법 쓰기', '나누고 존중하기'];
+
 const Foot = ({code}: {code?: string}) => <footer className="p-foot"><span>1you 미술교실 · www.1you.kr</span>{code && <span>{code}</span>}</footer>;
