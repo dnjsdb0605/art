@@ -4,7 +4,7 @@ import {CARS, CAR_IDS, car, car3d, floor3d, fullName, profile, side3d, size3d, s
 import {C, GUIDE, INK, arrow, at, boxPath, crayon, cut, dot, ellPath, f, fold, g, glue, label, legend, polar, poly, scissors, shape, stroke, type Activity, type Opts, type Pt} from './lib.ts';
 
 const flip = (inner: string) => g('scale(-1 1)', inner);
-const star = (r: number, n = 5, inner = 0.45) => poly(Array.from({length: n * 2}, (_, i) => polar(0, 0, i % 2 ? r * inner : r, (Math.PI * i) / n)));
+export const star = (r: number, n = 5, inner = 0.45) => poly(Array.from({length: n * 2}, (_, i) => polar(0, 0, i % 2 ? r * inner : r, (Math.PI * i) / n)));
 
 /* ───────── 입체 자동차 ───────── */
 function carSides(o: Opts) {
@@ -53,8 +53,8 @@ function roof() {
   for (const y0 of [0, half]) for (let j = 0; j < 4; j++) s += stroke(`M0 ${f(y0 + (j + 0.5) * (half / 4))}` + Array.from({length: 6}, () => `q${f(ROOF.w / 12)} 4 ${f(ROOF.w / 6)} 0`).join(''), 0.35, '#8A93A0');
   return s + cut(boxPath(0, 0, ROOF.w, ROOF.h)) + fold(`M0 ${f(half)}H${ROOF.w}`);
 }
-const tree = (c: boolean) => shape(boxPath(-3, -12, 6, 12), k(c, C.brown)) + shape('M0 -44C14 -44 18 -32 13 -26C20 -20 12 -10 0 -12C-12 -10 -20 -20 -13 -26C-18 -32 -14 -44 0 -44Z', k(c, C.green)) + [[-6, -30], [5, -34], [4, -20], [-5, -18]].map(([x, y]) => shape(ellPath(x, y, 2.2), k(c, C.red), 0.4)).join('');
-const light = (c: boolean) => shape(boxPath(-1.5, -26, 3, 26), k(c, '#8B93A0')) + shape(boxPath(-6, -44, 12, 20), k(c, '#3A3F47')) + [C.red, C.yellow, C.green].map((v, i) => shape(ellPath(0, -40.5 + i * 6.3, 2.4), k(c, v), 0.4)).join('');
+export const tree = (c: boolean) => shape(boxPath(-3, -12, 6, 12), k(c, C.brown)) + shape('M0 -44C14 -44 18 -32 13 -26C20 -20 12 -10 0 -12C-12 -10 -20 -20 -13 -26C-18 -32 -14 -44 0 -44Z', k(c, C.green)) + [[-6, -30], [5, -34], [4, -20], [-5, -18]].map(([x, y]) => shape(ellPath(x, y, 2.2), k(c, C.red), 0.4)).join('');
+export const light = (c: boolean) => shape(boxPath(-1.5, -26, 3, 26), k(c, '#8B93A0')) + shape(boxPath(-6, -44, 12, 20), k(c, '#3A3F47')) + [C.red, C.yellow, C.green].map((v, i) => shape(ellPath(0, -40.5 + i * 6.3, 2.4), k(c, v), 0.4)).join('');
 /** 아래쪽을 뒤로 접어 세우는 소품 */
 const stand = (inner: string, w: number) => shape(boxPath(-w / 2, -47, w, 47), '#fff', 0.1, '#fff') + inner + glue(boxPath(-w / 2, 0, w, 9)) + cut(boxPath(-w / 2, -47, w, 56)) + fold(`M${-w / 2} 0h${w}`);
 function town(o: Opts) {
@@ -63,7 +63,7 @@ function town(o: Opts) {
     + [[a, 2], [b, 80]].map(([id, y]) => label(181, +y + 5, HOUSES[id as string].name, 4.6, {anchor: 'end'})).join('') + legend(104, 238, ['cut', 'fold', 'glue']) + label(26, 246, '지붕', 4) + label(77, 246, '지붕', 4);
 }
 /** 비스듬히 본 건물. 원점은 앞벽 아래 한가운데 */
-function house3d(id: string, color = true) {
+export function house3d(id: string, color = true) {
   const h = HOUSES[id], dx = HD * 0.62, dy = -HD * 0.34, x = HW / 2, mat = `matrix(${dx / HD} ${dy / HD} 0 1 ${x + dx / 2} ${dy / 2})`;
   const e = EAVE * 0.7, sl: Pt = [(HW / 2) / SLOPE, HG / SLOPE], R: Pt = [x + sl[0] * e, -HH + sl[1] * e], L: Pt = [-R[0], R[1]], top: Pt = [0, -HH - HG], off = ([a, b]: Pt): Pt => [a + dx * 1.08, b + dy * 1.08];
   return shape(poly([[x, 0], [x, -HH], [x + dx, -HH + dy], [x + dx, dy]]), color ? h.wall : '#fff') + (color ? `<path d="${poly([[x, 0], [x, -HH], [x + dx, -HH + dy], [x + dx, dy]])}" fill="#23262B" opacity=".08"/>` : '') + g(mat, h.side(color))
@@ -88,7 +88,7 @@ function coat(a: Animal, c: boolean) {
 const TAIL: Record<string, string> = {rabbit: ellPath(8, -8, 7), bear: ellPath(7, -7, 6), panda: ellPath(7, -7, 6), pig: 'M0 -4H5C20 -4 18 -20 9 -18C2 -16 6 -8 12 -11L10 -14C9 -13 8 -14 10 -15C14 -16 15 -8 6 -8H0Z', cat: 'M0 0C16 2 20 -12 14 -26C12 -31 6 -28 8 -23C12 -12 8 -7 0 -8Z', tiger: 'M0 0C16 2 20 -12 14 -26C12 -31 6 -28 8 -23C12 -12 8 -7 0 -8Z', fox: 'M0 0C16 4 26 -8 20 -30C10 -26 4 -18 5 -9Q2 -6 0 -7Z'};
 const HS = 0.42, headScale = (a: Animal) => (a === 'rabbit' ? 0.38 : HS);
 const head = (a: Animal, c: boolean, sw = 1.5) => animal(a, {color: c, sw});
-const ringed = (d: string, s: number, inner: string) => g(`scale(${s})`, stroke(d, 5.4 / s, INK) + stroke(d, 3.6 / s, '#fff') + inner);
+export const ringed = (d: string, s: number, inner: string) => g(`scale(${s})`, stroke(d, 5.4 / s, INK) + stroke(d, 3.6 / s, '#fff') + inner);
 const zooCell = (a: Animal) => at(9, 36, cut(halfBody()) + coat(a, false) + at(0, 0, g('scale(1 -1)', cut(halfBody()) + coat(a, false))) + fold(`M0 0H${BW}`));
 function zoo(o: Opts) {
   return ZOO[o.set].map((a, i) => at((i % 2) * 96, Math.floor(i / 2) * 123, zooCell(a)
@@ -104,7 +104,7 @@ function pet(a: Animal, c = true) {
 /* ───────── 손잡은 종이 친구들 ───────── */
 interface Pal { name: string; up: string; low: string; y: [number, number]; c: string; face: (c: boolean) => string }
 const PW = 22.5, PH = 64;
-const smile = (y: number, w = 4) => dot(-w, y, 0.9) + dot(w, y, 0.9) + stroke(`M${-w * 0.7} ${y + 3.4}Q0 ${y + 6.4} ${w * 0.7} ${y + 3.4}`, 0.6);
+export const smile = (y: number, w = 4) => dot(-w, y, 0.9) + dot(w, y, 0.9) + stroke(`M${-w * 0.7} ${y + 3.4}Q0 ${y + 6.4} ${w * 0.7} ${y + 3.4}`, 0.6);
 /** 오른쪽 반쪽만 적어요. up은 머리 꼭대기에서 손 위쪽까지, low는 손 아래쪽에서 가랑이까지. x=22.5가 옆 친구와 이어지는 접는 선이에요 */
 export const PALS: Record<string, Pal> = {
   child: {name: '아이', c: '#FFD9B0', up: 'M0 3C8 3 11.5 8 11.5 14C11.5 20 8.5 23.5 5 25L10 27L22.5 24', low: 'V33L11.5 36.5L15 50H9.5V61H1.5V51H0', y: [24, 33], face: c => shape('M-11 12C-12 2 -5 1.5 0 1.5C5 1.5 12 2 11 12Q6 7 0 9Q-6 7 -11 12Z', k(c, '#5B4034')) + smile(14) + shape('M-9 27.5L-5 25H5L9 27.5L11 36.5L14.5 49.5H-14.5L-11 36.5Z', k(c, C.blue)) + dot(0, 31, 0.8) + dot(0, 37, 0.8)},
@@ -163,7 +163,7 @@ function book(id: string, color = false) {
   BOOKS[id].pages.forEach((p, i) => { const [c, r, up] = PLACE[i + 1]; s += g(`translate(${f((c + (up ? 1 : 0)) * BKW)} ${f((r + (up ? 1 : 0)) * BKH)})${up ? ' rotate(180)' : ''}`, p(color) + (i && i < 7 ? label(BKW / 2, BKH - 2.2, String(i + 1), 3.4, {fill: GUIDE, weight: 500}) : '')); });
   return s + fold(`M${BKW} 0V${2 * BKH}M${2 * BKW} 0V${2 * BKH}M${3 * BKW} 0V${2 * BKH}M0 ${BKH}H${BKW}M${3 * BKW} ${BKH}H${4 * BKW}`) + cut(boxPath(0, 0, 4 * BKW, 2 * BKH)) + cut(`M${BKW} ${BKH}H${3 * BKW}`, 1.3);
 }
-const mini = (d: string, fill = '#fff') => shape(d, fill, 0.7);
+export const mini = (d: string, fill = '#fff') => shape(d, fill, 0.7);
 
 const LOOK = {id: 'look', label: '그림', choices: [['color', '색이 있어요'], ['line', '내가 색칠해요']] as [string, string][]};
 export const CRAFT: Activity[] = [

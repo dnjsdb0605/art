@@ -4,8 +4,10 @@ import {BOOKS, PALS, PLACE} from '../src/art/craft.ts';
 import {ANSWERS, PIXELS, problem} from '../src/art/color.ts';
 import {flake} from '../src/art/cut.ts';
 import {ACTIVITIES} from '../src/art/index.ts';
-import {defaults, rng, type Opts} from '../src/art/lib.ts';
+import {DOTS, YEARS, dotLabels, monthInfo} from '../src/art/idea.ts';
+import {defaults, rng, type Opts, type Pt} from '../src/art/lib.ts';
 import {NET} from '../src/art/make.ts';
+import {CROWNS, PIECES, PUPPETS, seams} from '../src/art/play.ts';
 import {STANDARDS} from '../src/art/standards.ts';
 
 const bad: string[] = [];
@@ -90,6 +92,28 @@ const ring = [[0, 1], [1, 1], [2, 1], [3, 1], [3, 0], [2, 0], [1, 0], [0, 0]].ma
 ok(ring === '67812345', `작은 책의 쪽 순서가 ${ring}이에요`);
 for (const [n, v] of Object.entries(PLACE)) ok(v[2] === (v[1] === 0), `작은 책 ${n}쪽의 위아래가 틀렸어요`);
 for (const [id, b] of Object.entries(BOOKS)) ok(b.pages.length === 8, `${id} 책이 ${b.pages.length}쪽이에요`);
+
+// 점 잇기: 점과 번호가 종이 안에 있고, 서로 겹치지 않고, 선이 엇갈리지 않아야 해요
+const crossing = (a: Pt, b: Pt, c: Pt, d: Pt) => { const s = (p: Pt, q: Pt, t: Pt) => Math.sign((q[0] - p[0]) * (t[1] - p[1]) - (q[1] - p[1]) * (t[0] - p[0])); return s(a, b, c) * s(a, b, d) < 0 && s(c, d, a) * s(c, d, b) < 0; };
+for (const [id, {p}] of Object.entries(DOTS)) {
+  const l = dotLabels(id), n = p.length;
+  l.forEach(([x, y], i) => { ok(x > 3 && x < 187 && y > 0 && y < 232, `점 잇기 ${id}: ${i + 1}번이 종이 끝에 있어요`);
+    l.forEach((q, j) => ok(j <= i || Math.hypot(q[0] - x, q[1] - y) > 9, `점 잇기 ${id}: ${i + 1}번과 ${j + 1}번이 겹쳐요`));
+    p.forEach((q, j) => ok(Math.hypot(q[0] - x, q[1] - y) > 6, `점 잇기 ${id}: 번호 ${i + 1}이 점 ${j + 1}과 겹쳐요`)); });
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) ok(!crossing(p[i], p[(i + 1) % n], p[j], p[(j + 1) % n]), `점 잇기 ${id}: 선이 엇갈려요`);
+}
+// 퍼즐: 안쪽 선의 수가 맞아야 모든 조각이 떨어져요
+for (const [n, [x, y]] of Object.entries(PIECES)) ok(x * y === +n && seams(n).length === x * (y - 1) + y * (x - 1), `퍼즐 ${n}조각의 선 수가 달라요`);
+// 달력: 다른 방법(첼러의 공식)으로 센 요일, 달마다의 날짜 수
+for (const y of YEARS.map(Number)) for (let m = 1; m <= 12; m++) {
+  const a = m < 3 ? m + 12 : m, b = m < 3 ? y - 1 : y, h = (1 + Math.floor((13 * (a + 1)) / 5) + (b % 100) + Math.floor((b % 100) / 4) + Math.floor(Math.floor(b / 100) / 4) + 5 * Math.floor(b / 100)) % 7;
+  const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  ok(monthInfo(y, m).first === (h + 6) % 7, `${y}년 ${m}월 1일의 요일이 달라요`);
+  ok(monthInfo(y, m).days === [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1], `${y}년 ${m}월의 날짜 수가 달라요`);
+}
+// 왕관: 띠에 이어진 자리가 띠 안에 있어야 해요. 움직이는 인형: 팔다리 구멍이 몸 안에 있어야 해요
+for (const [id, c] of Object.entries(CROWNS)) ok(c.open.every(([a, b]) => a >= -90 && b <= 90 && a < b), `왕관 ${id}: 이어진 자리가 띠를 벗어났어요`);
+for (const [id, q] of Object.entries(PUPPETS)) for (const [x, y] of [q.sh, q.hip]) ok(id === 'robot' ? x < 21 && y > 27 && y < 77 : ((x + 2) / 23) ** 2 + ((Math.abs(y - 47) + 2) / 33) ** 2 < 1, `인형 ${id}: 구멍이 몸 가장자리에 너무 가까워요`);
 
 console.log(bad.length ? `문제 ${bad.length}개\n` + bad.slice(0, 30).join('\n') : `모두 통과했어요. 활동 ${ACTIVITIES.length}가지, 그림 ${drawn}개`);
 process.exit(bad.length ? 1 : 0);

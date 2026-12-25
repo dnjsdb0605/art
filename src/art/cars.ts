@@ -171,7 +171,7 @@ export function size3d(id: string) {
   return {s, up: up * s, W: WIDE[id] * s, floor: (profile(id).at(-1)![0] - profile(id)[0][0]) * s};
 }
 /** 옆면의 바깥 선. 차 바닥 아래로 바퀴가 나와요 */
-function sidePath(id: string) {
+export function sidePath(id: string) {
   const c = CARS[id], p = profile(id), y = -c.floor, h = Math.sqrt(c.R ** 2 - (c.R - c.floor) ** 2), arc = (x: number) => `H${f(x + h)}A${c.R} ${c.R} 0 ${c.floor > c.R ? 1 : 0} 1 ${f(x - h)} ${y}`;
   return poly(p, false) + arc(c.axle[1]) + arc(c.axle[0]) + 'Z';
 }
