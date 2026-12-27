@@ -15,6 +15,9 @@ import {MAZE, PLANE, TTAK, TW, YUT, maze} from '../src/art/folk.ts';
 import {decode, encode} from '../src/cart.ts';
 import {nameRings, readLines, writeLines} from '../src/art/digital.ts';
 import {CB, CF, CT, CW, CX, WEBS, ridges, towers} from '../src/art/magic.ts';
+import {FIGURES, TANS, area, bounds, inside} from '../src/art/tangram.ts';
+import {EYE, stretch} from '../src/art/wonder.ts';
+import {shelf, sky} from '../src/art/scene.ts';
 import {PACKS} from '../src/packs.ts';
 import {STANDARDS} from '../src/art/standards.ts';
 
@@ -164,6 +167,14 @@ for (let s = 1; s <= 999; s++) { const t = towers(s); ok(t.every((q, i) => q.x >
 // 이름 만다라: 글자가 옆 칸을 넘지 않아야 해요
 for (const w of ['김', '봄날', '김하늘', '사랑해요', '우리반친구']) for (const n of [6, 8, 12]) { const {ch, inner} = nameRings(w, n); ok(inner > 14 && ch.every(c => c.s <= 2 * c.m * Math.sin(Math.PI / n) + 0.01), `이름 만다라 ${w} ${n}: 글자가 겹쳐요`); }
 ok(writeLines(readLines('1,2 3,4|5,6')) === '1,2 3,4|5,6', '만화경 선을 되살리지 못해요');
+// 칠교: 모든 모양이 진짜 조각 일곱(변의 길이와 순서가 같은 것)으로 되어 있고 서로 겹치지 않아야 해요
+{ const sides = (p: Pt[]) => p.map((a, i) => { const b = p[(i + 1) % p.length]; return Math.hypot(b[0] - a[0], b[1] - a[1]); }), sig = (p: Pt[]) => [...sides(p).map(x => x.toFixed(3)).sort(), area(p).toFixed(3)].join(); ok(Math.abs(TANS.reduce((s, t) => s + area(t.p), 0) - 16) < 1e-9, '칠교 조각의 넓이가 큰 네모와 달라요');
+  for (const [id, q] of Object.entries({square: {p: TANS.map(t => t.p)}, ...FIGURES})) { ok(q.p.length === 7 && q.p.every((p, i) => sig(p) === sig(TANS[i].p)), `칠교 ${id}: 조각의 크기가 달라요`); const b = bounds(q.p); let twice = 0; for (let x = b.x + 0.013; x < b.x + b.w; x += 0.07) for (let y = b.y + 0.017; y < b.y + b.h; y += 0.07) if (q.p.filter(p => inside([x, y], p)).length > 1) twice++; ok(!twice, `칠교 ${id}: 조각이 겹쳐요`); ok(b.w * 20 <= 190 && b.h * 20 <= 200, `칠교 ${id}: 모양판이 종이보다 커요`); } }
+// 비밀 그림: 바닥의 점에서 눈으로 이은 곧은 선이 세워 둔 그림의 같은 자리를 지나야 해요
+for (const x of [-45, 0, 20, 45]) for (const z of [0, 20, 66]) { const [gx, gy] = stretch([x, z]), t = EYE.D / (EYE.D - gy); ok(Math.abs(gx * t - x) < 1e-9 && Math.abs(EYE.H * (1 - t) - z) < 1e-9, `비밀 그림 ${x}, ${z}: 자리가 어긋나요`); ok(Math.abs(gx) < 95 && gy > -228, '비밀 그림이 종이보다 커요'); }
+// 책가도: 칸이 책장을 빈틈없이 채우고, 그림을 그릴 만큼 넓어야 해요. 별자리: 별이 모자라지 않아야 해요
+for (let s = 1; s <= 999; s++) { const c = shelf(s, 178, 206, 'half'); ok(Math.abs(c.reduce((a, q) => a + q.w * q.h, 0) - 178 * 206) < 0.01 && c.every(q => q.w > 40 && q.h > 32), `책가도 ${s}번: 칸이 이상해요`); }
+for (const n of [28, 45, 70]) for (let s = 1; s <= 200; s++) ok(sky(s, n, 93).length >= n * 0.85, `별자리 ${s}번: 별이 모자라요 (${sky(s, n, 93).length}/${n})`);
 // 주제 꾸러미: 활동과 선택지가 실제로 있어야 해요
 for (const p of PACKS) for (const [id, o] of p.items) { const a = ACTIVITIES.find(q => q.id === id); ok(!!a, `꾸러미 ${p.id}: ${id} 활동이 없어요`); for (const [k, v] of Object.entries(o ?? {})) ok(!!a?.options.some(q => q.id === k && 'choices' in q && q.choices.some(c => c[0] === v)), `꾸러미 ${p.id}: ${id}에 ${k}=${v}이 없어요`); }
 

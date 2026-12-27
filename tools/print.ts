@@ -32,6 +32,7 @@ try {
       const p = await tab(`${site}#/${id.replace('!', '')}`);
       // 주소 끝에 !를 붙이면 관찰 기록표까지 켜요
       if (id.endsWith('!')) { await p.send('Runtime.evaluate', {expression: `[...document.querySelectorAll('.chip input[type=checkbox]:not(:checked)')].forEach(x => x.click())`}); await wait(200); }
+      if (!(await p.send('Runtime.evaluate', {expression: `document.querySelectorAll('.paper, .paint').length`})).result?.value) console.log(`! ${id}: 학습지가 열리지 않았어요. 미리보기 서버가 켜져 있나요?`);
       const pdf = await p.send('Page.printToPDF', {preferCSSPageSize: true, printBackground: false});
       writeFileSync(join(out, `${id.replace(/[^\w-]+/g, '_')}.pdf`), Buffer.from(pdf.data, 'base64'));
       // 종이에서 글이 넘치거나 겹치는 곳을 찾아요
