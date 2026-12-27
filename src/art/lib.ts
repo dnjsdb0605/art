@@ -118,7 +118,11 @@ export interface Choice { id: string; label: string; choices: [string, string][]
 export interface TextOption { id: string; label: string; text: true; max: number; def: string }
 /** 화면에서 칸을 칠해 만드는 그림. 값은 칸마다 색 번호 한 글자씩 이은 문자열이에요 */
 export interface PixelOption { id: string; label: string; pixels: true; def: string }
-export type Option = Choice | TextOption | PixelOption;
+/** 만화경처럼 화면에 그은 선. 값은 "x,y x,y|x,y" 꼴이에요 */
+export interface LineOption { id: string; label: string; lines: true; def: string }
+/** 넣은 사진의 밝기 48×48. 0은 밝고 9는 어두워요 */
+export interface PhotoOption { id: string; label: string; photo: true; def: string }
+export type Option = Choice | TextOption | PixelOption | LineOption | PhotoOption;
 export interface Sheet { title: string; note: string; body: string; /** 유아용: 학년·반 칸 없이 이름만 */ nameOnly?: boolean }
 export interface Step { text: string; art: (o: Opts) => string }
 export type Kind = 'color' | 'cut' | 'make' | 'draw';

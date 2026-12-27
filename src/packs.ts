@@ -8,6 +8,10 @@ export const PACKS: Pack[] = [
     ['puzzle', {pic: 'car', n: '4'}, '자른 조각을 다시 맞춰요.'], ['turn', {set: 'mood'}, '차 안에서 돌려 볼 기분 판을 만들어요.'], ['book', {book: 'car'}, '자동차 이야기책으로 마무리해요.']]},
   {id: 'first', name: '처음 만나는 종이 놀이', who: '유아~1학년', intro: '긋고, 자르고, 붙이는 손힘을 차근차근 길러요.', items: [
     ['dots', {pic: 'house'}, '연필을 쥐고 점을 이어요.'], ['cars', {step: '2', car: 'bus'}, '짧은 길을 가위로 따라가요.'], ['puzzle', {pic: 'animal', n: '4'}, '큰 조각으로 나누고 맞춰요.'], ['crown', {shape: 'rabbit'}, '띠를 이어 머리에 써 봐요.'], ['zoo', {set: 'friend'}, '접어 세워 역할놀이를 해요.']]},
+  {id: 'illusion', name: '눈이 깜짝 착시 미술관', who: '3~6학년', intro: '평평한 종이가 솟고, 움직이고, 달라 보여요.', items: [
+    ['bulge', {pic: 'ball'}, '줄만 칠해 공을 솟게 해요.'], ['curve', {web: 'star'}, '곧은 선으로 둥근 별빛을 만들어요.'], ['spin', {}, '빠르게 돌려 두 그림을 겹쳐요.'], ['twin', {set: 'day'}, '보는 자리에 따라 낮과 밤이 바뀌어요.'], ['flip', {set: 'egg'}, '빠르게 넘겨 병아리를 깨워요.'], ['city', {deco: 'window'}, '평평한 종이에서 건물을 세워요.']]},
+  {id: 'digital', name: '화면에서 시작하는 미술', who: '3~6학년', intro: '컴퓨터로 도안을 만들고 손으로 마무리해요.', items: [
+    ['namering', {n: '8'}, '내 이름으로 무늬를 만들어요.'], ['kaleido', {n: '8'}, '선 하나를 사방으로 퍼뜨려요.'], ['pixel', {}, '네모 칸으로 그림을 단순하게 바꿔요.'], ['photo', {line: 'spiral'}, '사진을 한 줄 그림으로 바꿔요.']]},
   {id: 'holiday', name: '설날과 명절', who: '1~6학년', intro: '봉투를 접고 연을 꾸미고, 온 가족이 윷을 던져요.', items: [
     ['pouch', {pic: 'bag', say: 'new'}, '마음을 담을 봉투를 접어요.'], ['kite', {kite: 'top'}, '우리나라 연의 무늬를 꾸며요.'], ['yut', {mal: 'animal'}, '윷판과 윷을 만들어 함께 놀아요.'], ['ttak', {pic: 'animal'}, '띠 두 개를 끼워 딱지를 접어요.'], ['doll', {set: 'hanbok'}, '한복의 색을 골라 입혀 봐요.'], ['popup', {theme: 'newyear'}, '새해 카드를 보내요.']]},
   {id: 'vacation', name: '방학에 하나씩', who: '유아~4학년', intro: '집에 있는 재료로 하루에 하나씩, 놀이까지 이어져요.', items: [

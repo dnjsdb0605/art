@@ -13,6 +13,8 @@ import {box3} from '../src/art/studio.ts';
 import {PALETTE, side} from '../src/art/canvas.ts';
 import {MAZE, PLANE, TTAK, TW, YUT, maze} from '../src/art/folk.ts';
 import {decode, encode} from '../src/cart.ts';
+import {nameRings, readLines, writeLines} from '../src/art/digital.ts';
+import {CB, CF, CT, CW, CX, WEBS, ridges, towers} from '../src/art/magic.ts';
 import {PACKS} from '../src/packs.ts';
 import {STANDARDS} from '../src/art/standards.ts';
 
@@ -32,7 +34,7 @@ const look = (svg: string, where: string) => {
 for (const a of ACTIVITIES) {
   let combos: Opts[] = [defaults(a)];
   for (const o of a.options) {
-    const values = 'pixels' in o ? ['', o.def, '0'.repeat(144), '123456789'.repeat(64).slice(0, 576), '9'.repeat(256)] : 'text' in o ? ['', '봄', '김하늘', '사랑해요', '우리반친구들', '가나다라마바사아자차', '<b>&"'] : o.choices.map(c => c[0]);
+    const values = 'lines' in o ? ['x', '', o.def, '100,100', '0,0 200,200|a,b|50,50 60'] : 'photo' in o ? ['', o.def, '0'.repeat(2304), '9'.repeat(2304)] : 'pixels' in o ? ['', o.def, '0'.repeat(144), '123456789'.repeat(64).slice(0, 576), '9'.repeat(256)] : 'text' in o ? ['', '봄', '김하늘', '사랑해요', '우리반친구들', '가나다라마바사아자차', '<b>&"'] : o.choices.map(c => c[0]);
     combos = combos.flatMap(c => values.map(v => ({...c, [o.id]: v})));
   }
   if (a.seeded) combos = combos.flatMap(c => ['1', '2', '7', '58', '999'].map(seed => ({...c, seed})));
@@ -153,6 +155,15 @@ ok(PLANE.every((d, i) => d === (i ? PLANE[i - 1] : 90) / 2), '비행기의 접�
 { const o = defaults(ACTIVITIES.find(a => a.id === 'pixel')!); ok(side(o.pic) === 16, `처음 그림이 ${o.pic.length}칸이에요`); ok(PALETTE.length === 10, '색이 열 가지가 아니에요');
   for (const a of ACTIVITIES) { const x = {...defaults(a), ...Object.fromEntries(a.options.flatMap(q => ('choices' in q ? [[q.id, q.choices.at(-1)![0]]] : []))), ...(a.seeded ? {seed: '37'} : {})}, y = decode(encode([{a, o: x}, {a, o: defaults(a)}])); ok(y.length === 2 && JSON.stringify(y[0].o) === JSON.stringify(x) && JSON.stringify(y[1].o) === JSON.stringify(defaults(a)), `${a.id}: 꾸러미 주소로 되살아나지 않아요`); }
   ok(decode('없음*cars~step.99*mandala~seed.0').length === 2, '이상한 꾸러미 주소를 걸러 내지 못해요'); }
+// 볼록 줄무늬: 줄끼리 겹치거나 뒤집히지 않아야 칸을 칠할 수 있어요
+for (const id of ['heart', 'ball', 'bubble', 'drop']) for (const n of [11, 14, 20, 22, 28]) { const r = ridges(id, 190, 228, n); ok(r.every((l, i) => !i || l.every((y, c) => y - r[i - 1][c] > (228 / n) * 0.12)), `볼록 줄무늬 ${id} ${n}: 줄이 겹쳐요`); ok(r.some((l, i) => l.some(y => Math.abs(y - (i * 228) / n) > 8)), `볼록 줄무늬 ${id}: 솟지 않아요`); }
+// 직선 곡선: 규칙에 적은 수끼리 이어져야 해요
+for (const [id, w] of Object.entries(WEBS)) for (const [a, b] of w.lines) { const x = +w.no[a], y = +w.no[b]; ok(id === 'heart' ? (x * 2 - 1) % 36 + 1 === y : id === 'shell' ? (x * 3 - 1) % 40 + 1 === y : x === y, `${id}: ${x}와 ${y}를 이어요`); }
+// 종이 도시: 띠가 겹치지 않고, 지붕과 앞면을 더하면 칼집 길이와 같고, 접었을 때 종이 밖으로 나오지 않아야 해요
+for (let s = 1; s <= 999; s++) { const t = towers(s); ok(t.every((q, i) => q.x >= (i ? t[i - 1].x + t[i - 1].w + 5 : CX + 8) && q.x + q.w <= CX + CW - 8 && q.w >= 16 && q.h > q.d + 12), `종이 도시 ${s}번: 건물 자리가 이상해요`); ok(t.every(q => CF - q.h > CT + 30 && CF + q.d < 190 && q.h + q.d < CB - CF), `종이 도시 ${s}번: 접으면 밖으로 나와요`); }
+// 이름 만다라: 글자가 옆 칸을 넘지 않아야 해요
+for (const w of ['김', '봄날', '김하늘', '사랑해요', '우리반친구']) for (const n of [6, 8, 12]) { const {ch, inner} = nameRings(w, n); ok(inner > 14 && ch.every(c => c.s <= 2 * c.m * Math.sin(Math.PI / n) + 0.01), `이름 만다라 ${w} ${n}: 글자가 겹쳐요`); }
+ok(writeLines(readLines('1,2 3,4|5,6')) === '1,2 3,4|5,6', '만화경 선을 되살리지 못해요');
 // 주제 꾸러미: 활동과 선택지가 실제로 있어야 해요
 for (const p of PACKS) for (const [id, o] of p.items) { const a = ACTIVITIES.find(q => q.id === id); ok(!!a, `꾸러미 ${p.id}: ${id} 활동이 없어요`); for (const [k, v] of Object.entries(o ?? {})) ok(!!a?.options.some(q => q.id === k && 'choices' in q && q.choices.some(c => c[0] === v)), `꾸러미 ${p.id}: ${id}에 ${k}=${v}이 없어요`); }
 

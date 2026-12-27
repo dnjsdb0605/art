@@ -1,13 +1,15 @@
-import {Fragment, useEffect, useMemo, useRef, useState, type CSSProperties} from 'react';
+import {Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties} from 'react';
 import {ACTIVITIES, KINDS} from './art/index.ts';
 import {defaults, type Activity, type Kind, type Opts} from './art/lib.ts';
 import {Art, GuidePage, LOOKS, RecordPage, SheetPage, TeacherPage} from './Pages.tsx';
+import {LineEditor, PhotoEditor} from './DrawEditors.tsx';
+import {Paint} from './Paint.tsx';
 import {PixelEditor} from './PixelEditor.tsx';
 import {MAX, cartLink, decode, encode, getCart, getSlot, setCart, setSlot, useCart} from './cart.ts';
 import {PACKS, type Pack} from './packs.ts';
 
 /** 주소에는 고른 도안이 담겨요. 직접 쓴 글자(이름)는 담지 않아요 */
-function read(): {a?: Activity; pack?: Pack; my?: boolean; o: Opts} {
+function read(): {a?: Activity; pack?: Pack; my?: boolean; paint?: boolean; o: Opts} {
   const [id, q] = location.hash.replace(/^#\/?/, '').split('?');
   if (id === 'pack/my') { const i = new URLSearchParams(q).get('i'); if (i && i !== encode(getCart())) setCart(decode(i)); return {o: {}, my: true}; }
   const a = ACTIVITIES.find(x => x.id === id);
@@ -16,7 +18,7 @@ function read(): {a?: Activity; pack?: Pack; my?: boolean; o: Opts} {
   for (const x of a.options) if ('choices' in x && x.choices.some(c => c[0] === p.get(x.id))) o[x.id] = p.get(x.id)!;
   const seed = Number(p.get('seed'));
   if (Number.isInteger(seed) && seed >= 1 && seed <= 999) o.seed = String(seed);
-  return {a, o};
+  return {a, o, paint: p.has('paint')};
 }
 function link(a: Activity, o: Opts) {
   const d = defaults(a), p = new URLSearchParams();
@@ -42,7 +44,7 @@ export default function App() {
   }, []);
   useEffect(() => { const n = route.my ? '내 꾸러미' : route.a?.name ?? route.pack?.name; document.title = n ? `${n} · 1you 미술교실` : '1you 미술교실'; }, [route]);
   if (route.my) return <MyPack />;
-  return route.a ? <Maker key={route.a.id} a={route.a} start={route.o} /> : route.pack ? <PackPage key={route.pack.id} p={route.pack} /> : <Home />;
+  return route.a ? <Maker key={route.a.id} a={route.a} start={route.o} paint={route.paint} /> : route.pack ? <PackPage key={route.pack.id} p={route.pack} /> : <Home />;
 }
 
 function Home() {
@@ -58,6 +60,7 @@ function Home() {
           <div>
             <h1>고르고, 인쇄하고,<br />바로 만들어요</h1>
             <p>색칠하고 오리고 접는 미술 학습지 {ACTIVITIES.length}가지예요. 따라 하기 설명서와 선생님·부모님 안내가 한 묶음으로 나와요.</p>
+            <div className="start"><a href="#/mandala?paint=1">화면에서 색칠해 보기</a><button type="button" onClick={() => { location.hash = `#/${ACTIVITIES[Math.floor(Math.random() * ACTIVITIES.length)].id}`; }}>아무거나 하나 뽑기</button></div>
           </div>
           <div className="pile" aria-hidden="true">
             <div style={{'--r': '-7deg'} as CSSProperties}><Art w={190} h={250} html={s.sheets(defaults(s))[0].body} /></div>
@@ -98,7 +101,7 @@ function Home() {
 }
 
 /** 찾을 때 견주는 글: 이름, 소개, 고를 수 있는 도안 이름, 명절처럼 자주 찾는 낱말 */
-const MORE: Record<string, string> = {yut: '설날 추석 명절 전통', kite: '설날 명절 전통', pouch: '설날 세뱃돈 명절 어버이날 전통', ttak: '전통 놀이', korea: '전통', lantern: '전통 명절 추석', jogakbo: '전통', doll: '설날 추석 명절', popup: '설날 어버이날 생일 크리스마스', snowflake: '겨울 크리스마스', chain: '겨울', depth: '원근법 투시', light: '명암 소묘', self: '얼굴 비율', find: '프로타주', tess: '테셀레이션', wheel: '색 혼합', calendar: '새해', maze: '유아', pixel: '픽셀 사진 디지털', mind: '마인드맵 아이디어', show: '전시 감상'};
+const MORE: Record<string, string> = {yut: '설날 추석 명절 전통', kite: '설날 명절 전통', pouch: '설날 세뱃돈 명절 어버이날 전통', ttak: '전통 놀이', korea: '전통', lantern: '전통 명절 추석', jogakbo: '전통', doll: '설날 추석 명절', popup: '설날 어버이날 생일 크리스마스', snowflake: '겨울 크리스마스', chain: '겨울', depth: '원근법 투시', light: '명암 소묘', self: '얼굴 비율', find: '프로타주', tess: '테셀레이션', wheel: '색 혼합', calendar: '새해', maze: '유아', pixel: '픽셀 사진 디지털', mind: '마인드맵 아이디어', show: '전시 감상', bulge: '옵아트 착시', curve: '스트링아트 수학 착시', twin: '아가모그래프 착시 렌티큘러', flip: '플립북 애니메이션 만화 영화', mix: '괴물 몬스터 유아', city: '팝업 키리가미 건축', blob: '괴물 몬스터 상상 유아', namering: '이름 글자', kaleido: '대칭 디지털 유아', photo: '사진 초상화 명암 디지털'};
 const words = (a: Activity) => [a.name, a.intro, KINDS[a.kind].name, MORE[a.id] ?? '', ...a.grades.map(g => ({0: '유아', 1: '1학년 2학년', 3: '3학년 4학년', 5: '5학년 6학년'})[g]), ...a.options.flatMap(x => ('choices' in x ? x.choices.map(c => c[1]) : []))].join(' ');
 
 const packArt = (p: Pack) => p.items.map(([id, q, why]) => { const a = ACTIVITIES.find(x => x.id === id)!; return {a, why, o: {...defaults(a), ...q} as Opts}; });
@@ -106,7 +109,7 @@ const packArt = (p: Pack) => p.items.map(([id, q, why]) => { const a = ACTIVITIE
 function useFit() {
   const board = useRef<HTMLDivElement>(null), [k, setK] = useState(0.5);
   useEffect(() => {
-    const fit = () => { const w = board.current!.clientWidth - 40, mm = 96 / 25.4, cols = w > 820 ? 2 : 1; setK(Math.min(1, (w - (cols - 1) * 24) / cols / (210 * mm))); };
+    const fit = () => { const w = board.current!.clientWidth - 40; if (w <= 0) return; const mm = 96 / 25.4, cols = w > 820 ? 2 : 1; setK(Math.min(1, (w - (cols - 1) * 24) / cols / (210 * mm))); };
     const ob = new ResizeObserver(fit); ob.observe(board.current!); return () => ob.disconnect();
   }, []);
   return [board, k] as const;
@@ -190,7 +193,8 @@ function PackPage({p}: {p: Pack}) {
   );
 }
 
-function Maker({a, start}: {a: Activity; start: Opts}) {
+function Maker({a, start, paint}: {a: Activity; start: Opts; paint?: boolean}) {
+  const [painting, setPainting] = useState(!!paint), close = useCallback(() => setPainting(false), []);
   const [slot] = useState(() => getSlot(a.id)), [o, setO] = useState(() => (slot < 0 ? start : getCart()[slot].o)), [copies, setCopies] = useState(1), [show, setShow] = useState<Show>({guide: true, sheet: true, teacher: true, record: false}), [msg, setMsg] = useState(''), cart = useCart();
   const put = () => { if (slot >= 0) { setCart(cart.map((x, i) => (i === slot ? {a, o} : x))); return setMsg('꾸러미에 바꾼 도안을 넣었어요.'); } if (cart.length >= MAX) return setMsg(`꾸러미에는 ${MAX}가지까지 담을 수 있어요.`); setCart([...cart, {a, o}]); setMsg('내 꾸러미에 담았어요.'); };
   const set = (k: string, v: string) => setO(p => ({...p, [k]: v}));
@@ -200,10 +204,12 @@ function Maker({a, start}: {a: Activity; start: Opts}) {
     const seed = String(((+o.seed - 1 + i) % 999) + 1);
     return a.sheets({...o, seed}).map(s => ({s, code: a.seeded ? `무늬 ${seed}번` : undefined}));
   }).flat(), [a, o, copies]);
+  const bodies = useMemo(() => sheets.map(x => x.s), [sheets]);
   const total = (show.guide ? 1 : 0) + (show.sheet ? sheets.length : 0) + (show.teacher ? 1 : 0) + (show.record ? 1 : 0);
   const copy = async () => { try { await navigator.clipboard.writeText(location.href); setMsg(a.options.some(x => !('choices' in x)) ? '주소를 복사했어요. 직접 쓴 글자와 그린 그림은 담기지 않아요.' : '주소를 복사했어요. 열면 똑같은 도안이 나와요.'); } catch { setMsg('복사하지 못했어요. 주소창의 주소를 복사해 주세요.'); } };
   return (
-    <div className="maker">
+    <>{painting && <Paint name={a.name} sheets={bodies} onClose={close} />}
+    <div className="maker" hidden={painting}>
       <aside className="panel">
         <Logo />
         <a className="back" href="#/">← 활동 모두 보기</a>
@@ -211,13 +217,15 @@ function Maker({a, start}: {a: Activity; start: Opts}) {
         <p>{a.intro}</p>
         <p className="meta"><b style={{background: KINDS[a.kind].color}}>{KINDS[a.kind].name}</b>{gradeText(a)} · {a.minutes}분</p>
         <Kakao />
-        {a.options.map(x => 'pixels' in x ? <PixelEditor key={x.id} value={o[x.id]} onChange={v => set(x.id, v)} /> : 'text' in x
+        {a.options.map(x => 'pixels' in x ? <PixelEditor key={x.id} value={o[x.id]} onChange={v => set(x.id, v)} />
+          : 'lines' in x ? <LineEditor key={x.id} value={o[x.id]} n={+o.n} def={x.def} onChange={v => set(x.id, v)} /> : 'photo' in x ? <PhotoEditor key={x.id} value={o[x.id]} style={o.line} def={x.def} onChange={v => set(x.id, v)} /> : 'text' in x
           ? <label key={x.id} className="opt"><span>{x.label}</span><input type="text" value={o[x.id]} maxLength={x.max} onChange={e => set(x.id, e.target.value)} autoComplete="off" /></label>
           : <fieldset key={x.id} className="opt"><legend>{x.label}</legend>{x.choices.map(([v, t]) => <label key={v} className="chip"><input type="radio" name={x.id} checked={o[x.id] === v} onChange={() => set(x.id, v)} /><span>{t}</span></label>)}</fieldset>)}
         {a.seeded && <div className="opt"><span>무늬 {o.seed}번</span><button className="again" onClick={() => set('seed', String(1 + Math.floor(Math.random() * 999)))}>다른 무늬로 바꾸기</button></div>}
         {a.seeded && <fieldset className="opt"><legend>서로 다른 무늬로</legend>{[1, 2, 4, 6].map(n => <label key={n} className="chip"><input type="radio" name="copies" checked={copies === n} onChange={() => setCopies(n)} /><span>{n}장</span></label>)}</fieldset>}
         <PickPages show={show} setShow={setShow} />
         <div className="go"><PrintButton n={total} /></div>
+        <button className="copy onscreen" onClick={() => setPainting(true)}>종이 없이 화면에서 색칠하기</button>
         <p className="hint">A4 용지에 맞췄어요. 파일로 남기려면 인쇄 창에서 “PDF로 저장”을 골라요.</p>
         <div className="pair"><button className="copy" onClick={put}>{slot < 0 ? '내 꾸러미에 담기' : '꾸러미에 바꿔 넣기'}</button><button className="copy" onClick={copy}>이 도안 주소 복사</button></div>
         <p className="hint" role="status">{msg}{cart.length > 0 && <> <a href={cartLink(cart)}>내 꾸러미 {cart.length}가지 보기</a></>}</p>
@@ -229,6 +237,6 @@ function Maker({a, start}: {a: Activity; start: Opts}) {
         {show.record && <RecordPage title={a.name} look={a.guide.look} cols={LOOKS} />}
         {!total && <p className="none">왼쪽에서 인쇄할 쪽을 골라 주세요.</p>}
       </main>
-    </div>
+    </div></>
   );
 }
