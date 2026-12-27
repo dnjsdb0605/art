@@ -178,6 +178,11 @@ svg text.big { font-family: 'Jua', 'Gothic A1', 'Malgun Gothic', sans-serif; fon
   .p-side { order: 3; padding: 10px 12px; max-height: 37vh; } .p-side .tools { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 8px; } .p-side .tools button { flex: none; } .p-side .inks { grid-template-columns: repeat(9, 1fr); gap: 6px; margin-bottom: 10px; } .p-side .inks > * { height: auto; aspect-ratio: 1; min-width: 0; padding: 0; } .p-side .hint { margin: 0; }
   .p-desk { padding: 12px; } .p-desk canvas { height: auto; width: calc((100vw - 24px) * var(--z)); max-width: none; }
 }
+/* 태블릿 세로: 종이 전체가 한눈에 보이고 색 단추는 한 줄 */
+@media screen and (min-width: 600px) and (max-width: 900px) {
+  .p-side .inks { grid-template-columns: repeat(17, minmax(0, 46px)); }
+  .p-desk canvas { width: calc(min(100vw - 40px, (63vh - 160px) * .76) * var(--z)); width: calc(min(100vw - 40px, (63dvh - 160px) * .76) * var(--z)); }
+}
 @media (max-width: 560px) {
   .cards { grid-template-columns: 1fr 1fr; gap: 16px 12px; }
   .cards a { padding: 32px 12px 14px; } .cards h2 { font-size: 17.5px; } .cards p { display: none; } .cards small { padding-top: 6px; }
