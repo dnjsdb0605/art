@@ -14,14 +14,18 @@ export const PACKS: Pack[] = [
     ['surprise', {pic: 'monster'}, '깜짝 그림으로 관객을 놀라게 해요.'], ['mix', {}, '엉뚱한 주인공을 만나요.'], ['shadow', {set: 'hill'}, '빛과 그림자로 공연해요.'], ['peep', {set: 'forest'}, '깊이가 있는 무대를 만들어요.'], ['show', {}, '초대장을 써서 손님을 불러요.']]},
   {id: 'imagine', name: '상상력 깨우기', who: '유아~4학년', intro: '점, 얼룩, 글자에서 나만 보이는 것을 찾아내요.', items: [
     ['blob', {}, '얼룩에서 친구를 찾아요.'], ['jamo', {set: 'a'}, '글자에 숨은 모습을 꺼내요.'], ['constel', {n: '28'}, '별을 이어 전설을 지어요.'], ['collage', {}, '가위로 바로 그려요.'], ['upside', {who: 'mood'}, '돌려 보면 달라지는 얼굴을 그려요.']]},
+  {id: 'together', name: '우리 반이 함께', who: '1~6학년', intro: '새 학기, 학급 행사, 마지막 날에 모두의 손으로 하나를 만들어요.', items: [
+    ['bingo', {place: 'room'}, '함께 둘레를 살피며 마음을 열어요.'], ['dice', {set: 'monster'}, '주사위로 엉뚱한 친구를 만나요.'], ['mural', {pic: 'tree', n: '6'}, '모둠마다 큰 나무를 완성해요.'], ['gang', {}, '손잡은 친구들을 둥글게 세워요.'], ['show', {}, '작품을 걸고 손님을 불러요.']]},
+  {id: 'gift', name: '마음을 전하는 선물', who: '유아~4학년', intro: '생일, 어버이날, 스승의 날에 직접 만든 마음을 건네요.', items: [
+    ['carna', {say: 'parent'}, '시들지 않는 꽃을 접어요.'], ['talk', {who: 'chick'}, '카드 친구가 대신 말해 줘요.'], ['pouch', {}, '작은 선물을 담을 봉투를 접어요.'], ['popup', {theme: 'thanks'}, '열면 튀어나오는 카드를 만들어요.']]},
   {id: 'digital', name: '화면에서 시작하는 미술', who: '3~6학년', intro: '컴퓨터로 도안을 만들고 손으로 마무리해요.', items: [
     ['namering', {n: '8'}, '내 이름으로 무늬를 만들어요.'], ['kaleido', {n: '8'}, '선 하나를 사방으로 퍼뜨려요.'], ['pixel', {}, '네모 칸으로 그림을 단순하게 바꿔요.'], ['photo', {line: 'spiral'}, '사진을 한 줄 그림으로 바꿔요.']]},
   {id: 'holiday', name: '설날과 명절', who: '1~6학년', intro: '봉투를 접고 연을 꾸미고, 온 가족이 윷을 던져요.', items: [
-    ['pouch', {pic: 'bag', say: 'new'}, '마음을 담을 봉투를 접어요.'], ['kite', {kite: 'top'}, '우리나라 연의 무늬를 꾸며요.'], ['yut', {mal: 'animal'}, '윷판과 윷을 만들어 함께 놀아요.'], ['ttak', {pic: 'animal'}, '띠 두 개를 끼워 딱지를 접어요.'], ['doll', {set: 'hanbok'}, '한복의 색을 골라 입혀 봐요.'], ['popup', {theme: 'newyear'}, '새해 카드를 보내요.']]},
+    ['pouch', {pic: 'bag', say: 'new'}, '마음을 담을 봉투를 접어요.'], ['kite', {kite: 'top'}, '우리나라 연의 무늬를 꾸며요.'], ['gang', {moon: 'rabbit'}, '한가위 달을 세우고 손잡고 돌아요.'], ['yut', {mal: 'animal'}, '윷판과 윷을 만들어 함께 놀아요.'], ['ttak', {pic: 'animal'}, '띠 두 개를 끼워 딱지를 접어요.'], ['doll', {set: 'hanbok'}, '한복의 색을 골라 입혀 봐요.'], ['popup', {theme: 'newyear'}, '새해 카드를 보내요.']]},
   {id: 'vacation', name: '방학에 하나씩', who: '유아~4학년', intro: '집에 있는 재료로 하루에 하나씩, 놀이까지 이어져요.', items: [
     ['calendar', {}, '방학 달력을 꾸며요.'], ['watch', {dial: 'clock'}, '손목시계로 하루 시간을 알아봐요.'], ['maze', {who: 'car', level: 'mid'}, '길을 찾고 마을을 꾸며요.'], ['plane', {deco: 'star'}, '접고 날리고 점수를 적어요.'], ['mobile', {set: 'space'}, '창가에 우주를 걸어요.'], ['pixel', {}, '화면에서 그린 그림을 인쇄해 칠해요.']]},
-  {id: 'solid', name: '평면에서 입체로', who: '3~6학년', intro: '종이가 일어서고 움직이는 여섯 가지 방법을 배워요.', items: [
-    ['lantern', {lamp: 'two'}, '가위집을 내면 종이가 휘어요.'], ['cube', {face: 'blank'}, '전개도를 접어 상자를 만들어요.'], ['popup', {theme: 'thanks'}, '접힌 곳에서 상자가 튀어나와요.'], ['joint', {who: 'robot'}, '할핀으로 움직이는 관절을 만들어요.'], ['flex', {}, '띠 하나에 세 면을 숨겨요.'], ['car3d', {car: 'casper'}, '배운 방법을 모아 입체 자동차를 만들어요.']]},
+  {id: 'solid', name: '평면에서 입체로', who: '3~6학년', intro: '종이가 일어서고 움직이는 일곱 가지 방법을 배워요.', items: [
+    ['lantern', {lamp: 'two'}, '가위집을 내면 종이가 휘어요.'], ['cube', {face: 'blank'}, '전개도를 접어 상자를 만들어요.'], ['popup', {theme: 'thanks'}, '접힌 곳에서 상자가 튀어나와요.'], ['joint', {who: 'robot'}, '할핀으로 움직이는 관절을 만들어요.'], ['flex', {}, '띠 하나에 세 면을 숨겨요.'], ['gem', {gem: 'octa'}, '전개도를 접어 보석을 만들어요.'], ['car3d', {car: 'casper'}, '배운 방법을 모아 입체 자동차를 만들어요.']]},
   {id: 'korea', name: '우리 전통 만나기', who: '3~6학년', intro: '기와, 문살, 조각보, 한복, 책가도에서 우리 색과 무늬를 찾아요.', items: [
     ['korea', {what: 'tile'}, '기와에 새긴 연꽃을 만나요.'], ['korea', {what: 'bloom'}, '문살에서 되풀이를 찾아요.'], ['jogakbo', {style: 'patch'}, '남은 천을 이어 쓴 지혜를 배워요.'], ['lantern', {lamp: 'two'}, '빨강과 파랑이 어울린 등을 만들어요.'], ['doll', {set: 'hanbok'}, '한복의 색을 골라 입혀 봐요.'], ['shelf', {}, '책가도로 나를 소개해요.'], ['chilgyo', {fig: 'house'}, '일곱 조각으로 모양을 맞춰요.']]},
   {id: 'color', name: '색과 무늬 탐구', who: '3~6학년', intro: '색을 섞는 일에서 끝없는 무늬까지 규칙을 찾아가요.', items: [

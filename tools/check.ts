@@ -18,6 +18,8 @@ import {CB, CF, CT, CW, CX, WEBS, ridges, towers} from '../src/art/magic.ts';
 import {FIGURES, TANS, area, bounds, inside} from '../src/art/tangram.ts';
 import {EYE, stretch} from '../src/art/wonder.ts';
 import {shelf, sky} from '../src/art/scene.ts';
+import {GEMS, MOUTH, PULL, SHOWS, flap} from '../src/art/move.ts';
+import {GRID, HOLES, HUNTS, TILE, bingo} from '../src/art/class.ts';
 import {PACKS} from '../src/packs.ts';
 import {STANDARDS} from '../src/art/standards.ts';
 
@@ -175,6 +177,19 @@ for (const x of [-45, 0, 20, 45]) for (const z of [0, 20, 66]) { const [gx, gy] 
 // 책가도: 칸이 책장을 빈틈없이 채우고, 그림을 그릴 만큼 넓어야 해요. 별자리: 별이 모자라지 않아야 해요
 for (let s = 1; s <= 999; s++) { const c = shelf(s, 178, 206, 'half'); ok(Math.abs(c.reduce((a, q) => a + q.w * q.h, 0) - 178 * 206) < 0.01 && c.every(q => q.w > 40 && q.h > 32), `책가도 ${s}번: 칸이 이상해요`); }
 for (const n of [28, 45, 70]) for (let s = 1; s <= 200; s++) ok(sky(s, n, 93).length >= n * 0.85, `별자리 ${s}번: 별이 모자라요 (${sky(s, n, 93).length}/${n})`);
+// 종이 보석: 펼친 그림의 면이 입체의 면과 같고, 접는 곳·풀칠 칸의 수가 모서리 수와 맞고, 서로 겹치지 않아야 해요
+{ const len = (p: number[][]) => p.map((a, i) => Math.hypot(...a.map((v, j) => v - p[(i + 1) % p.length][j])).toFixed(2)).sort().join(), mid = (p: Pt[]): Pt => [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length];
+  for (const [id, g] of Object.entries(GEMS)) { const n = g.net; ok(n.faces.map(len).sort().join('|') === g.solid.map(len).sort().join('|'), `보석 ${id}: 펼친 면과 입체의 면이 달라요`); ok(n.folds === n.faces.length - 1 && n.folds + n.tabs.length === g.edges, `보석 ${id}: 풀칠 칸 수가 맞지 않아요`);
+    const key = (p: Pt[]) => p.map(q => q.map(v => v.toFixed(3)).join()).sort().join('/'), sides = n.faces.flatMap(p => p.map((a, i) => key([a, p[(i + 1) % p.length]]))), shared = new Set(sides.filter((s, i) => sides.indexOf(s) !== i)); ok(shared.size === n.folds, `보석 ${id}: 이어진 면이 ${shared.size}곳이에요`); ok(n.tabs.every(e => sides.includes(key(e)) && !shared.has(key(e))), `보석 ${id}: 풀칠 칸이 가장자리에 없어요`);
+    const all = [...n.faces, ...n.tabs.map(e => flap(e, mid(n.faces.find(p => p.some((a, i) => key([a, p[(i + 1) % p.length]]) === key(e)))!)))]; let twice = 0; for (let x = -10.03; x < 195; x += 0.9) for (let y = -10.07; y < 180; y += 0.9) if (all.filter(p => inside([x, y], p)).length > 1) twice++; ok(!twice, `보석 ${id}: 펼친 그림이 ${twice}곳 겹쳐요`); } }
+// 구멍 판: 구멍끼리 3.5mm 넘게 떨어져야 종이 다리가 끊어지지 않아요
+for (const [id, h] of Object.entries(HOLES)) { const gap = (a: Pt[], b: Pt[]) => Math.min(...a.map(p => Math.min(...b.map((q, i) => { const r = b[(i + 1) % b.length], dx = r[0] - q[0], dy = r[1] - q[1], t = Math.max(0, Math.min(1, ((p[0] - q[0]) * dx + (p[1] - q[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(q[0] + t * dx - p[0], q[1] + t * dy - p[1]); })))); ok(h.p.length === h.col.length, `구멍 판 ${id}: 색 수가 달라요`); h.p.forEach((a, i) => { h.p.forEach((b, j) => { if (j > i) { const g = Math.min(gap(a, b), gap(b, a)) * 1.08; ok(g >= 3.5 && !inside(a[0], b) && !inside(b[0], a), `구멍 판 ${id}: ${i}와 ${j} 사이가 ${g.toFixed(1)}mm예요`); } }); ok(a.every(([x, y]) => Math.abs(x) * 1.08 < 88 && y * 1.08 < 103 && y * 1.08 > -108), `구멍 판 ${id}: 판 밖으로 나가요`); }); }
+// 말하는 입: 접었을 때 입술 끝이 카드 밖으로 나오지 않아야 해요. 당기는 그림: 띠의 그림이 창과 꼭 맞고 옆 그림이 보이지 않아야 해요
+for (const [id, m] of Object.entries(MOUTH)) for (const a of [m.a, m.b]) ok((2 * m.L * a * a) / (m.L ** 2 + a * a) < 90 && a < 50, `말하는 입 ${id}: 입이 카드 밖으로 나와요`);
+ok(PULL.gap > PULL.win && PULL.first + 2 * PULL.gap + PULL.win < 160 && PULL.x * 2 + PULL.win === PULL.card && PULL.strip < 60 && Object.values(SHOWS).every(s => s.frames.length === 3), '당기는 그림의 크기가 맞지 않아요');
+// 큰 그림: 조각과 풀칠 칸이 종이 안에 있고 조각 수가 맞아야 해요. 빙고: 한 판에 같은 칸이 없어야 해요
+for (const [n, [c, r]] of Object.entries(GRID)) ok(c * r === +n && TILE.w + TILE.tab <= 190 && TILE.h + TILE.tab <= 250, `큰 그림 ${n}장: 조각 수가 달라요`);
+for (const id of Object.keys(HUNTS)) for (let s = 1; s <= 999; s++) { const b = bingo(id, 4, s); ok(b.length === 16 && new Set(b.map(x => x[0])).size === 16, `빙고 ${id} ${s}번: 칸이 겹치거나 모자라요`); }
 // 주제 꾸러미: 활동과 선택지가 실제로 있어야 해요
 for (const p of PACKS) for (const [id, o] of p.items) { const a = ACTIVITIES.find(q => q.id === id); ok(!!a, `꾸러미 ${p.id}: ${id} 활동이 없어요`); for (const [k, v] of Object.entries(o ?? {})) ok(!!a?.options.some(q => q.id === k && 'choices' in q && q.choices.some(c => c[0] === v)), `꾸러미 ${p.id}: ${id}에 ${k}=${v}이 없어요`); }
 
