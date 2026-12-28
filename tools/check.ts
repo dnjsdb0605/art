@@ -20,6 +20,9 @@ import {EYE, stretch} from '../src/art/wonder.ts';
 import {shelf, sky} from '../src/art/scene.ts';
 import {GEMS, MOUTH, PULL, SHOWS, flap} from '../src/art/move.ts';
 import {GRID, HOLES, HUNTS, TILE, bingo} from '../src/art/class.ts';
+import {ANIME, AH, AW, hop, readFrames, writeFrames} from '../src/art/anime.ts';
+import {gif} from '../src/gif.ts';
+import {BIRD, DINOS, TOYS, TRACK, spread} from '../src/art/toy.ts';
 import {PACKS} from '../src/packs.ts';
 import {STANDARDS} from '../src/art/standards.ts';
 
@@ -39,7 +42,7 @@ const look = (svg: string, where: string) => {
 for (const a of ACTIVITIES) {
   let combos: Opts[] = [defaults(a)];
   for (const o of a.options) {
-    const values = 'lines' in o ? ['x', '', o.def, '100,100', '0,0 200,200|a,b|50,50 60'] : 'photo' in o ? ['', o.def, '0'.repeat(2304), '9'.repeat(2304)] : 'pixels' in o ? ['', o.def, '0'.repeat(144), '123456789'.repeat(64).slice(0, 576), '9'.repeat(256)] : 'text' in o ? ['', '봄', '김하늘', '사랑해요', '우리반친구들', '가나다라마바사아자차', '<b>&"'] : o.choices.map(c => c[0]);
+    const values = 'frames' in o ? ['', o.def, '/', '///x|00:1,1', Array(20).fill('01:5,5 20,20').join('/'), '99:1,1|00:900,3|00:a,b'] : 'lines' in o ? ['x', '', o.def, '100,100', '0,0 200,200|a,b|50,50 60'] : 'photo' in o ? ['', o.def, '0'.repeat(2304), '9'.repeat(2304)] : 'pixels' in o ? ['', o.def, '0'.repeat(144), '123456789'.repeat(64).slice(0, 576), '9'.repeat(256)] : 'text' in o ? ['', '봄', '김하늘', '사랑해요', '우리반친구들', '가나다라마바사아자차', '<b>&"'] : o.choices.map(c => c[0]);
     combos = combos.flatMap(c => values.map(v => ({...c, [o.id]: v})));
   }
   if (a.seeded) combos = combos.flatMap(c => ['1', '2', '7', '58', '999'].map(seed => ({...c, seed})));
@@ -179,7 +182,7 @@ for (let s = 1; s <= 999; s++) { const c = shelf(s, 178, 206, 'half'); ok(Math.a
 for (const n of [28, 45, 70]) for (let s = 1; s <= 200; s++) ok(sky(s, n, 93).length >= n * 0.85, `별자리 ${s}번: 별이 모자라요 (${sky(s, n, 93).length}/${n})`);
 // 종이 보석: 펼친 그림의 면이 입체의 면과 같고, 접는 곳·풀칠 칸의 수가 모서리 수와 맞고, 서로 겹치지 않아야 해요
 { const len = (p: number[][]) => p.map((a, i) => Math.hypot(...a.map((v, j) => v - p[(i + 1) % p.length][j])).toFixed(2)).sort().join(), mid = (p: Pt[]): Pt => [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length];
-  for (const [id, g] of Object.entries(GEMS)) { const n = g.net; ok(n.faces.map(len).sort().join('|') === g.solid.map(len).sort().join('|'), `보석 ${id}: 펼친 면과 입체의 면이 달라요`); ok(n.folds === n.faces.length - 1 && n.folds + n.tabs.length === g.edges, `보석 ${id}: 풀칠 칸 수가 맞지 않아요`);
+  for (const [id, g] of Object.entries({...GEMS, ...TOYS})) { const n = g.net; ok(n.faces.map(len).sort().join('|') === g.solid.map(len).sort().join('|'), `보석 ${id}: 펼친 면과 입체의 면이 달라요`); ok(n.folds === n.faces.length - 1 && n.folds + n.tabs.length === g.edges, `보석 ${id}: 풀칠 칸 수가 맞지 않아요`);
     const key = (p: Pt[]) => p.map(q => q.map(v => v.toFixed(3)).join()).sort().join('/'), sides = n.faces.flatMap(p => p.map((a, i) => key([a, p[(i + 1) % p.length]]))), shared = new Set(sides.filter((s, i) => sides.indexOf(s) !== i)); ok(shared.size === n.folds, `보석 ${id}: 이어진 면이 ${shared.size}곳이에요`); ok(n.tabs.every(e => sides.includes(key(e)) && !shared.has(key(e))), `보석 ${id}: 풀칠 칸이 가장자리에 없어요`);
     const all = [...n.faces, ...n.tabs.map(e => flap(e, mid(n.faces.find(p => p.some((a, i) => key([a, p[(i + 1) % p.length]]) === key(e)))!)))]; let twice = 0; for (let x = -10.03; x < 195; x += 0.9) for (let y = -10.07; y < 180; y += 0.9) if (all.filter(p => inside([x, y], p)).length > 1) twice++; ok(!twice, `보석 ${id}: 펼친 그림이 ${twice}곳 겹쳐요`); } }
 // 구멍 판: 구멍끼리 3.5mm 넘게 떨어져야 종이 다리가 끊어지지 않아요
@@ -190,6 +193,19 @@ ok(PULL.gap > PULL.win && PULL.first + 2 * PULL.gap + PULL.win < 160 && PULL.x *
 // 큰 그림: 조각과 풀칠 칸이 종이 안에 있고 조각 수가 맞아야 해요. 빙고: 한 판에 같은 칸이 없어야 해요
 for (const [n, [c, r]] of Object.entries(GRID)) ok(c * r === +n && TILE.w + TILE.tab <= 190 && TILE.h + TILE.tab <= 250, `큰 그림 ${n}장: 조각 수가 달라요`);
 for (const id of Object.keys(HUNTS)) for (let s = 1; s <= 999; s++) { const b = bingo(id, 4, s); ok(b.length === 16 && new Set(b.map(x => x[0])).size === 16, `빙고 ${id} ${s}번: 칸이 겹치거나 모자라요`); }
+// 균형 잡는 새: 종이 두께가 달라도 동전 자리 안에서 부리 끝에 무게중심이 와야 해요 (10원 동전 1.22g, 인쇄 배율 1.08)
+{ let A = 0, M = 0; BIRD.forEach((p, i) => { const q = BIRD[(i + 1) % BIRD.length], c = p[0] * q[1] - q[0] * p[1]; A += c / 2; M += ((p[1] + q[1]) * c) / 6; });
+  for (const gsm of [75, 120, 180, 250]) { const y = (-(Math.abs(A) * 1.08 ** 2 * 1e-6 * gsm) * (M / A) * 1.08) / (2 * 1.22); ok(y < TRACK[0][1] * 1.08 && y > TRACK[1][1] * 1.08, `균형 새: ${gsm}g 종이는 동전 자리가 ${y.toFixed(1)}mm라서 길을 벗어나요`); }
+  for (const t of TRACK) for (let a = 0; a < 12; a++) ok(inside([t[0] + (Math.cos((a * Math.PI) / 6) * 9) / 1.08, t[1] + (Math.sin((a * Math.PI) / 6) * 9) / 1.08], BIRD), '균형 새: 동전이 날개 밖으로 나가요'); }
+// 공룡 뼈: 오리는 조각끼리 겹치지 않고 확인 칸 위에서 끝나야 해요
+for (const id of Object.keys(DINOS)) { const b = spread(id).map(([p, x, y, q]) => ({n: p.name, l: q[0] + x, t: q[1] + y, r: q[2] + x, b: q[3] + y})); b.forEach((p, i) => { ok(p.l >= 2 && p.r <= 188 && p.t >= 2 && p.b <= 206, `${id} ${p.n}: 종이를 벗어나요`); b.slice(i + 1).forEach(q => ok(p.r + 3 < q.l || q.r + 3 < p.l || p.b + 3 < q.t || q.b + 3 < p.t, `${id}: ${p.n}과 ${q.n}이 겹쳐요`)); }); }
+// 만화 영화: 적었다 읽어도 같고, GIF를 풀면 그린 그대로여야 해요
+{ const v = readFrames(ANIME[0].options.flatMap(x => ('frames' in x ? [x.def] : []))[0]); ok(v.length === 8 && v.every((s, i) => s.length === hop()[i].length), '만화: 처음 그림의 장이나 선이 빠졌어요'); ok(writeFrames(readFrames(writeFrames(v))) === writeFrames(v), '만화: 다시 읽으면 달라져요'); ok(v.flat().every(l => l.p.every(p => p[0] >= 0 && p[0] <= AW && p[1] >= 0 && p[1] <= AH)), '만화: 그림이 판을 벗어나요');
+  const rnd = rng(9), W = 150, H = 110, src = [0, 1, 2].map(m => Uint8Array.from({length: W * H}, (_, i) => (m === 0 ? 3 : m === 1 ? Math.floor(rnd() * 25) : Math.floor(i / 40) % 25))), g = gif(W, H, Array.from({length: 25}, (_, i) => '#0000' + i.toString(16).padStart(2, '0')), src, 12), got: number[][] = [];
+  let p = 13 + 3 * 32; while (g[p] !== 0x3b) { if (g[p] === 0x21) { p += 2; while (g[p]) p += g[p] + 1; p++; continue; } p += 10; const min = g[p++], data: number[] = []; while (g[p]) { for (let i = 1; i <= g[p]; i++) data.push(g[p + i]); p += g[p] + 1; } p++;
+    const clear = 1 << min, out: number[] = []; let size = min + 1, acc = 0, n = 0, dict: number[][] = [], prev: number[] | null = null; const reset = () => { dict = Array.from({length: clear + 2}, (_, i) => [i]); size = min + 1; prev = null; };
+    for (const b of data) { acc |= b << n; n += 8; while (n >= size) { const c = acc & ((1 << size) - 1); acc >>>= size; n -= size; if (c === clear) { reset(); continue; } if (c === clear + 1) { n = -99; break; } const e: number[] = c < dict.length ? dict[c] : [...prev!, prev![0]]; for (const x of e) out.push(x); if (prev && dict.length < 4096) { dict.push([...prev, e[0]]); if (dict.length === 1 << size && size < 12) size++; } prev = e; } if (n < 0) break; } got.push(out); }
+  ok(got.length === 3 && got.every((o, i) => o.length === W * H && o.every((x, j) => x === src[i][j])), 'GIF를 풀면 그림이 달라져요'); }
 // 주제 꾸러미: 활동과 선택지가 실제로 있어야 해요
 for (const p of PACKS) for (const [id, o] of p.items) { const a = ACTIVITIES.find(q => q.id === id); ok(!!a, `꾸러미 ${p.id}: ${id} 활동이 없어요`); for (const [k, v] of Object.entries(o ?? {})) ok(!!a?.options.some(q => q.id === k && 'choices' in q && q.choices.some(c => c[0] === v)), `꾸러미 ${p.id}: ${id}에 ${k}=${v}이 없어요`); }
 

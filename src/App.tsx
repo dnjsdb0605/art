@@ -4,6 +4,7 @@ import {defaults, type Activity, type Kind, type Opts} from './art/lib.ts';
 import {Art, GuidePage, LOOKS, RecordPage, SheetPage, TeacherPage} from './Pages.tsx';
 import {LineEditor, PhotoEditor} from './DrawEditors.tsx';
 import {Paint} from './Paint.tsx';
+import {AnimePlay} from './AnimePlay.tsx';
 import {TangramPlay} from './TangramPlay.tsx';
 import {PixelEditor} from './PixelEditor.tsx';
 import {MAX, cartLink, decode, encode, getCart, getSlot, setCart, setSlot, useCart} from './cart.ts';
@@ -19,7 +20,7 @@ function read(): {a?: Activity; pack?: Pack; my?: boolean; paint?: boolean; play
   for (const x of a.options) if ('choices' in x && x.choices.some(c => c[0] === p.get(x.id))) o[x.id] = p.get(x.id)!;
   const seed = Number(p.get('seed'));
   if (Number.isInteger(seed) && seed >= 1 && seed <= 999) o.seed = String(seed);
-  return {a, o, paint: p.has('paint'), play: a.id === 'chilgyo' && p.has('play')};
+  return {a, o, paint: p.has('paint'), play: (a.id === 'chilgyo' || a.id === 'anime') && p.has('play')};
 }
 function link(a: Activity, o: Opts) {
   const d = defaults(a), p = new URLSearchParams();
@@ -61,7 +62,7 @@ function Home() {
           <div>
             <h1>고르고, 인쇄하고,<br />바로 만들어요</h1>
             <p>색칠하고 오리고 접는 미술 학습지 {ACTIVITIES.length}가지예요. 따라 하기 설명서와 선생님·부모님 안내가 한 묶음으로 나와요.</p>
-            <div className="start"><a href="#/mandala?paint=1">화면에서 색칠해 보기</a><a href="#/chilgyo?play=1">화면에서 칠교 맞추기</a><button type="button" onClick={() => { location.hash = `#/${ACTIVITIES[Math.floor(Math.random() * ACTIVITIES.length)].id}`; }}>아무거나 하나 뽑기</button></div>
+            <div className="start"><a href="#/mandala?paint=1">화면에서 색칠해 보기</a><a href="#/anime?play=1">움직이는 만화 그리기</a><a href="#/chilgyo?play=1">화면에서 칠교 맞추기</a><button type="button" onClick={() => { location.hash = `#/${ACTIVITIES[Math.floor(Math.random() * ACTIVITIES.length)].id}`; }}>아무거나 하나 뽑기</button></div>
           </div>
           <div className="pile" aria-hidden="true">
             <div style={{'--r': '-7deg'} as CSSProperties}><Art w={190} h={250} html={s.sheets(defaults(s))[0].body} /></div>
@@ -102,7 +103,7 @@ function Home() {
 }
 
 /** 찾을 때 견주는 글: 이름, 소개, 고를 수 있는 도안 이름, 명절처럼 자주 찾는 낱말 */
-const MORE: Record<string, string> = {talk: '팝업 카드 생일 뻐끔', pull: '움직이는 그림 카드 마술 감정', gem: '전개도 다면체 정팔면체 정이십면체 수학 입체 페이퍼크래프트', carna: '어버이날 스승의날 생일 꽃 쿠폰 효도 유아', gang: '추석 한가위 명절 전통 한복 보름달 토끼', mural: '협동화 협동 학급 환경 꾸미기 벽화 새 학기 유아', pop4: '팝아트 앤디 워홀 색 대비', stencil: '스텐실 판화 찍기', dice: '괴물 몬스터 놀이 상상 유아', bingo: '관찰 산책 놀이 새 학기 조형 요소', yut: '설날 추석 명절 전통', kite: '설날 명절 전통', pouch: '설날 세뱃돈 명절 어버이날 전통', ttak: '전통 놀이', korea: '전통', lantern: '전통 명절 추석', jogakbo: '전통', doll: '설날 추석 명절', popup: '설날 어버이날 생일 크리스마스', snowflake: '겨울 크리스마스', chain: '겨울', depth: '원근법 투시', light: '명암 소묘', self: '얼굴 비율', find: '프로타주', tess: '테셀레이션', wheel: '색 혼합', calendar: '새해', maze: '유아', pixel: '픽셀 사진 디지털', mind: '마인드맵 아이디어', show: '전시 감상', bulge: '옵아트 착시', curve: '스트링아트 수학 착시', twin: '아가모그래프 착시 렌티큘러', flip: '플립북 애니메이션 만화 영화', mix: '괴물 몬스터 유아', city: '팝업 키리가미 건축', blob: '괴물 몬스터 상상 유아', namering: '이름 글자', kaleido: '대칭 디지털 유아', photo: '사진 초상화 명암 디지털', surprise: '생일 카드 괴물 유아', peep: '터널북 입체 원근 상자', anamo: '아나모르포시스 착시 트릭아트', upside: '착시 초상화', shadow: '그림자극 연극 빛', chilgyo: '전통 놀이 수학 도형 탱그램 퍼즐', shelf: '전통 민화 조선 그림', constel: '밤하늘 우주 신화 이야기', collage: '콜라주 색종이 유아', jamo: '한글날 타이포그래피 한글 유아'};
+const MORE: Record<string, string> = {anime: '애니메이션 플립북 움직이는 그림 GIF 디지털 태블릿', toy: '전개도 상자 고양이 로봇 공룡 페이퍼토이 피규어 입체', fortune: '종이접기 전통 놀이 질문 학급 친구 새 학기', balance: '과학 무게중심 균형 새 장난감 융합', fishing: '바다 물고기 자석 유아 여름 문어 게', bone: '공룡 화석 티라노사우루스 브라키오사우루스 발굴 과학 퍼즐', talk: '팝업 카드 생일 뻐끔', pull: '움직이는 그림 카드 마술 감정', gem: '전개도 다면체 정팔면체 정이십면체 수학 입체 페이퍼크래프트', carna: '어버이날 스승의날 생일 꽃 쿠폰 효도 유아', gang: '추석 한가위 명절 전통 한복 보름달 토끼', mural: '협동화 협동 학급 환경 꾸미기 벽화 새 학기 유아', pop4: '팝아트 앤디 워홀 색 대비', stencil: '스텐실 판화 찍기', dice: '괴물 몬스터 놀이 상상 유아', bingo: '관찰 산책 놀이 새 학기 조형 요소', yut: '설날 추석 명절 전통', kite: '설날 명절 전통', pouch: '설날 세뱃돈 명절 어버이날 전통', ttak: '전통 놀이', korea: '전통', lantern: '전통 명절 추석', jogakbo: '전통', doll: '설날 추석 명절', popup: '설날 어버이날 생일 크리스마스', snowflake: '겨울 크리스마스', chain: '겨울', depth: '원근법 투시', light: '명암 소묘', self: '얼굴 비율', find: '프로타주', tess: '테셀레이션', wheel: '색 혼합', calendar: '새해', maze: '유아', pixel: '픽셀 사진 디지털', mind: '마인드맵 아이디어', show: '전시 감상', bulge: '옵아트 착시', curve: '스트링아트 수학 착시', twin: '아가모그래프 착시 렌티큘러', flip: '플립북 애니메이션 만화 영화', mix: '괴물 몬스터 유아', city: '팝업 키리가미 건축', blob: '괴물 몬스터 상상 유아', namering: '이름 글자', kaleido: '대칭 디지털 유아', photo: '사진 초상화 명암 디지털', surprise: '생일 카드 괴물 유아', peep: '터널북 입체 원근 상자', anamo: '아나모르포시스 착시 트릭아트', upside: '착시 초상화', shadow: '그림자극 연극 빛', chilgyo: '전통 놀이 수학 도형 탱그램 퍼즐', shelf: '전통 민화 조선 그림', constel: '밤하늘 우주 신화 이야기', collage: '콜라주 색종이 유아', jamo: '한글날 타이포그래피 한글 유아'};
 const words = (a: Activity) => [a.name, a.intro, KINDS[a.kind].name, MORE[a.id] ?? '', ...a.grades.map(g => ({0: '유아', 1: '1학년 2학년', 3: '3학년 4학년', 5: '5학년 6학년'})[g]), ...a.options.flatMap(x => ('choices' in x ? x.choices.map(c => c[1]) : []))].join(' ');
 
 const packArt = (p: Pack) => p.items.map(([id, q, why]) => { const a = ACTIVITIES.find(x => x.id === id)!; return {a, why, o: {...defaults(a), ...q} as Opts}; });
@@ -199,7 +200,7 @@ function Maker({a, start, paint, play}: {a: Activity; start: Opts; paint?: boole
   const [slot] = useState(() => getSlot(a.id)), [o, setO] = useState(() => (slot < 0 ? start : getCart()[slot].o)), [copies, setCopies] = useState(1), [show, setShow] = useState<Show>({guide: true, sheet: true, teacher: true, record: false}), [msg, setMsg] = useState(''), cart = useCart();
   const put = () => { if (slot >= 0) { setCart(cart.map((x, i) => (i === slot ? {a, o} : x))); return setMsg('꾸러미에 바꾼 도안을 넣었어요.'); } if (cart.length >= MAX) return setMsg(`꾸러미에는 ${MAX}가지까지 담을 수 있어요.`); setCart([...cart, {a, o}]); setMsg('내 꾸러미에 담았어요.'); };
   const set = (k: string, v: string) => setO(p => ({...p, [k]: v}));
-  useEffect(() => { history.replaceState(null, '', link(a, o)); }, [a, o]);
+  useEffect(() => { const u = link(a, o); if (location.hash !== u) history.replaceState(null, '', u); }, [a, o]);
   const [board, k] = useFit();
   const sheets = useMemo(() => Array.from({length: a.seeded ? copies : 1}, (_, i) => {
     const seed = String(((+o.seed - 1 + i) % 999) + 1);
@@ -209,7 +210,7 @@ function Maker({a, start, paint, play}: {a: Activity; start: Opts; paint?: boole
   const total = (show.guide ? 1 : 0) + (show.sheet ? sheets.length : 0) + (show.teacher ? 1 : 0) + (show.record ? 1 : 0);
   const copy = async () => { try { await navigator.clipboard.writeText(location.href); setMsg(a.options.some(x => !('choices' in x)) ? '주소를 복사했어요. 직접 쓴 글자와 그린 그림은 담기지 않아요.' : '주소를 복사했어요. 열면 똑같은 도안이 나와요.'); } catch { setMsg('복사하지 못했어요. 주소창의 주소를 복사해 주세요.'); } };
   return (
-    <>{playing && <TangramPlay first={o.fig} onClose={close} />}{painting && <Paint name={a.name} sheets={bodies} onClose={close} />}
+    <>{playing && (a.id === 'anime' ? <AnimePlay value={o.film} onChange={v => set('film', v)} onClose={close} /> : <TangramPlay first={o.fig} onClose={close} />)}{painting && <Paint name={a.name} sheets={bodies} onClose={close} />}
     <div className="maker" hidden={painting || playing}>
       <aside className="panel">
         <Logo />
@@ -218,7 +219,7 @@ function Maker({a, start, paint, play}: {a: Activity; start: Opts; paint?: boole
         <p>{a.intro}</p>
         <p className="meta"><b style={{background: KINDS[a.kind].color}}>{KINDS[a.kind].name}</b>{gradeText(a)} · {a.minutes}분</p>
         <Kakao />
-        {a.options.map(x => 'pixels' in x ? <PixelEditor key={x.id} value={o[x.id]} onChange={v => set(x.id, v)} />
+        {a.options.map(x => 'frames' in x ? <div key={x.id} className="opt"><span>{x.label}</span><button className="again" onClick={() => setPlaying(true)}>화면에서 그리기</button><p className="hint">그림은 이 기기 안에만 있고 창을 닫으면 사라져요.</p></div> : 'pixels' in x ? <PixelEditor key={x.id} value={o[x.id]} onChange={v => set(x.id, v)} />
           : 'lines' in x ? <LineEditor key={x.id} value={o[x.id]} n={+o.n} def={x.def} onChange={v => set(x.id, v)} /> : 'photo' in x ? <PhotoEditor key={x.id} value={o[x.id]} style={o.line} def={x.def} onChange={v => set(x.id, v)} /> : 'text' in x
           ? <label key={x.id} className="opt"><span>{x.label}</span><input type="text" value={o[x.id]} maxLength={x.max} onChange={e => set(x.id, e.target.value)} autoComplete="off" /></label>
           : <fieldset key={x.id} className="opt"><legend>{x.label}</legend>{x.choices.map(([v, t]) => <label key={v} className="chip"><input type="radio" name={x.id} checked={o[x.id] === v} onChange={() => set(x.id, v)} /><span>{t}</span></label>)}</fieldset>)}

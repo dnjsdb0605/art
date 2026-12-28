@@ -205,3 +205,10 @@ svg text.big { font-family: 'Jua', 'Gothic A1', 'Malgun Gothic', sans-serif; fon
   .slot:last-child { break-after: auto; }
   .paper { transform: none; box-shadow: none; height: 296.8mm; }
 }
+/* 만화 영화 그림판 */
+.anime .p-desk { grid-template-rows: minmax(0, 1fr) auto auto; gap: 12px; justify-items: center; overflow: hidden; }
+.anime .p-side .inks { grid-template-columns: repeat(8, 1fr); gap: 6px; } .anime .p-side .inks > * { height: auto; aspect-ratio: 1; min-width: 0; padding: 0; } .anime .tools button:disabled, .reel-do button:disabled { opacity: .4; cursor: default; }
+.p-desk svg.stage { background: #fff; width: auto; height: auto; max-width: 100%; max-height: 100%; aspect-ratio: 200 / 154; align-self: center; min-height: 0; box-shadow: 0 1px 3px #0005, 0 12px 28px #0003; cursor: crosshair; }
+.reel { display: flex; gap: 8px; max-width: 100%; overflow-x: auto; padding: 4px; } .reel button { flex: none; width: 92px; padding: 0 0 2px; border: 3px solid transparent; border-radius: 6px; background: #fff; cursor: pointer; font-weight: 700; font-size: 14px; } .reel button[aria-pressed='true'] { border-color: var(--ink); outline: 2px solid #fff; } .p-desk .reel svg { height: auto; aspect-ratio: 200 / 154; touch-action: auto; }
+.reel-do { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; color: #fff; font-weight: 700; } .reel-do button { color: var(--ink); min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: #fff; font-weight: 700; font-size: 15px; cursor: pointer; }
+@media (max-width: 900px) { .anime .p-desk { gap: 8px; } .reel button { width: 64px; } .reel-do span { font-size: 13px; } .anime .p-side .inks { grid-template-columns: repeat(8, minmax(0, 44px)); } }

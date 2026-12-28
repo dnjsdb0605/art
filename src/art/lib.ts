@@ -122,7 +122,9 @@ export interface PixelOption { id: string; label: string; pixels: true; def: str
 export interface LineOption { id: string; label: string; lines: true; def: string }
 /** 넣은 사진의 밝기 48×48. 0은 밝고 9는 어두워요 */
 export interface PhotoOption { id: string; label: string; photo: true; def: string }
-export type Option = Choice | TextOption | PixelOption | LineOption | PhotoOption;
+/** 화면에서 그린 여러 장의 그림(만화 영화). 형식은 anime.ts에 적었어요 */
+export interface FrameOption { id: string; label: string; frames: true; def: string }
+export type Option = Choice | FrameOption | TextOption | PixelOption | LineOption | PhotoOption;
 export interface Sheet { title: string; note: string; body: string; /** 유아용: 학년·반 칸 없이 이름만 */ nameOnly?: boolean }
 export interface Step { text: string; art: (o: Opts) => string }
 export type Kind = 'color' | 'cut' | 'make' | 'draw';

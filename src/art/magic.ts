@@ -96,7 +96,7 @@ function zigzag(set: string, a: number, b: number, s: number) {
 }
 
 /* ───────── 넘기면 움직이는 책 ───────── */
-const FW = 95, FH = 60, FN = 16, BIND = 17;
+export const FW = 95, FH = 60, FN = 16, BIND = 17;
 type Frame = (t: number, i: number, c: boolean) => string;
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 export const FLIPS: Record<string, {name: string; draw: Frame}> = {
@@ -111,7 +111,8 @@ export const FLIPS: Record<string, {name: string; draw: Frame}> = {
   mine: {name: '내가 그리기', draw: (t, i) => stroke('M0 50H76', 0.5, '#AEB6C2') + shape(ellPath(8 + t * 60, 40 - Math.abs(Math.sin((i * Math.PI) / 5)) * 26, 3), '#fff', 0.4, '#AEB6C2')},
 };
 const frame = (set: string, i: number, c: boolean) => FLIPS[set].draw(i / (FN - 1), i, c);
-const card = (set: string, i: number) => cut(boxPath(0, 0, FW, FH)) + stroke(`M${BIND} 0V${FH}`, 0.3, '#AEB6C2') + label(BIND / 2, 10, String(i + 1), 6) + `<text transform="translate(${BIND / 2 + 1.4} 38) rotate(-90)" font-size="4" text-anchor="middle" font-weight="500" fill="${GUIDE}">집는 곳</text>` + at(BIND + 1, 0, frame(set, i, false));
+export const cardOf = (i: number, art: string) => cut(boxPath(0, 0, FW, FH)) + stroke(`M${BIND} 0V${FH}`, 0.3, '#AEB6C2') + label(BIND / 2, 10, String(i + 1), 6) + `<text transform="translate(${BIND / 2 + 1.4} 38) rotate(-90)" font-size="4" text-anchor="middle" font-weight="500" fill="${GUIDE}">집는 곳</text>` + at(BIND + 1, 0, art);
+const card = (set: string, i: number) => cardOf(i, frame(set, i, false));
 const flipbook = (set: string, i: number) => [4, 3, 2, 1].map(q => shape(boxPath(q, q, 92, 58), '#fff', 0.5)).join('') + shape(boxPath(0, 0, 92, 58), '#fff', 0.8) + at(BIND, 0, frame(set, i, true), 0.96) + shape('M2 22H12V36H2Z', '#4A5058', 0.6) + stroke('M12 24H20V34H12', 1, '#8B93A0');
 
 /* ───────── 뒤죽박죽 친구 책 ───────── */
