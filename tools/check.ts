@@ -23,6 +23,7 @@ import {GRID, HOLES, HUNTS, TILE, bingo} from '../src/art/class.ts';
 import {ANIME, AH, AW, hop, readFrames, writeFrames} from '../src/art/anime.ts';
 import {gif} from '../src/gif.ts';
 import {BIRD, DINOS, TOYS, TRACK, spread} from '../src/art/toy.ts';
+import {BAND, COLS, DOT, GAP, ROWS, MW, PITCH, QUILL, SHOTS, SLIT, edge, SPOTS, STRIPS, THINS, gear, sealCells, spots, stairs} from '../src/art/trick.ts';
 import {PACKS} from '../src/packs.ts';
 import {STANDARDS} from '../src/art/standards.ts';
 
@@ -206,6 +207,22 @@ for (const id of Object.keys(DINOS)) { const b = spread(id).map(([p, x, y, q]) =
     const clear = 1 << min, out: number[] = []; let size = min + 1, acc = 0, n = 0, dict: number[][] = [], prev: number[] | null = null; const reset = () => { dict = Array.from({length: clear + 2}, (_, i) => [i]); size = min + 1; prev = null; };
     for (const b of data) { acc |= b << n; n += 8; while (n >= size) { const c = acc & ((1 << size) - 1); acc >>>= size; n -= size; if (c === clear) { reset(); continue; } if (c === clear + 1) { n = -99; break; } const e: number[] = c < dict.length ? dict[c] : [...prev!, prev![0]]; for (const x of e) out.push(x); if (prev && dict.length < 4096) { dict.push([...prev, e[0]]); if (dict.length === 1 << size && size < 12) size++; } prev = e; } if (n < 0) break; } got.push(out); }
   ok(got.length === 3 && got.every((o, i) => o.length === W * H && o.every((x, j) => x === src[i][j])), 'GIF를 풀면 그림이 달라져요'); }
+// 줄무늬 그림: 줄이 그림 폭에 딱 떨어져야 하고, 톱니바퀴는 네 장 모두에서 서로 파고들지 않아야 해요
+ok(Number.isInteger(MW / PITCH) && PITCH === SLIT * SHOTS, '줄무늬가 그림 폭에 맞지 않아요');
+for (let i = 0; i < SHOTS; i++) { const t = i / SHOTS, a = gear(12, 39, Math.PI / 2 + (t * Math.PI) / 6).map(([x, y]) => [x + 52, y + 50] as Pt), b = gear(8, 26, -Math.PI / 2 + Math.PI / 8 - (t * Math.PI) / 4).map(([x, y]) => [x + 117, y + 50] as Pt); ok(!a.some((p, j) => b.some((q, m) => crossing(p, a[(j + 1) % a.length], q, b[(m + 1) % b.length]))), `톱니바퀴 ${i + 1}번째 장: 이가 서로 겹쳐요`); }
+// 종이 띠: 풀칠 칸과 접는 선이 띠 안에 있고, 계단 띠의 길이가 모양과 맞고, 바닥 자리가 서로 겹치지 않아야 해요
+{ const spot = STRIPS.flatMap(s => s.at); spot.forEach(([x, y], i) => { ok(x > 5 && x < 185 && y > 9 && y < 241, '종이 띠: 붙이는 자리가 종이 끝에 있어요'); spot.forEach(([u, v], j) => ok(j <= i || Math.abs(u - x) > 12 || Math.abs(v - y) > 18, '종이 띠: 붙이는 자리가 겹쳐요')); });
+  for (const s of STRIPS) { ok(s.l <= 190 && s.tabs.every(x => x >= 0 && x + 10 <= s.l) && s.folds.every(x => x > 0 && x < s.l), `${s.n}: 띠를 벗어났어요`); ok(!s.at.length || s.tabs.length === 1 || s.at.length === s.tabs.length, `${s.n}: 붙이는 칸과 자리 수가 달라요`); }
+  const p = stairs(0), len = p.slice(1).reduce((n, q, i) => n + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0), s = STRIPS.find(x => x.n === '계단')!; ok(len + 20 === s.l && s.folds.length === p.length, `계단: 띠 ${s.l}mm와 모양 ${len + 20}mm, 접는 선 ${s.folds.length}개와 ${p.length}개`); ok(BAND * STRIPS.length < 166, '종이 띠가 종이보다 많아요'); }
+// 종이 말이: 자리가 판 안에 있고 많이 겹치지 않으며, 띠 한 장으로 충분해야 해요
+for (const [id, q] of Object.entries(QUILL)) { ok(q.coils.length <= THINS, `종이 말이 ${id}: 띠가 모자라요`);
+  const o = q.coils.map(([kind, x, y, r, w, rot]) => Array.from({length: 48}, (_, i) => { const [u, v] = edge(kind, (i * Math.PI) / 24), a = (rot * Math.PI) / 180, X = u * r * w, Y = v * r; return [x + X * Math.cos(a) - Y * Math.sin(a), y + X * Math.sin(a) + Y * Math.cos(a)] as Pt; }));
+  o.forEach((p, i) => { ok(p.every(([x, y]) => x > 2 && x < 188 && y > 2 && y < 178), `종이 말이 ${id}: ${i + 1}번째가 판 밖이에요`); o.forEach((z, j) => { const deep = i === j ? 0 : p.filter(c => inside(c, z)).length; ok(deep <= 3, `종이 말이 ${id}: ${i + 1}번째와 ${j + 1}번째가 겹쳐요 (${deep})`); }); }); }
+// 점 그림: 점이 서로 닿지 않고 종이 안에 있고, 그림마다 세 색을 다 써요
+for (const id of Object.keys(SPOTS)) { const p = spots(id); ok(p.length === COLS * ROWS && p.every(q => q.x + DOT < 190 && q.y + DOT < 181), `점 그림 ${id}: 종이 밖이에요`); ok(id === 'blank' || [1, 2, 3].every(n => p.filter(q => q.n === n).length > 12), `점 그림 ${id}: 거의 안 쓰는 색이 있어요`); }
+ok(Math.min(GAP, Math.hypot(GAP / 2, GAP * 0.87)) > 2 * DOT, '점 그림: 점끼리 닿아요');
+// 이름 도장: 글자 칸이 도장을 빈틈없이 나눠야 해요
+for (const t of ['', '봄', '하늘', '김하늘', '남궁하늘', '가나다라마']) { const c = sealCells(t); ok(Math.abs(c.reduce((n, q) => n + q[3] * q[4], 0) - 1) < 1e-9 && c.length === Math.min(4, Math.max(1, t.length)), `도장 ${t}: 글자 칸이 이상해요`); }
 // 주제 꾸러미: 활동과 선택지가 실제로 있어야 해요
 for (const p of PACKS) for (const [id, o] of p.items) { const a = ACTIVITIES.find(q => q.id === id); ok(!!a, `꾸러미 ${p.id}: ${id} 활동이 없어요`); for (const [k, v] of Object.entries(o ?? {})) ok(!!a?.options.some(q => q.id === k && 'choices' in q && q.choices.some(c => c[0] === v)), `꾸러미 ${p.id}: ${id}에 ${k}=${v}이 없어요`); }
 
